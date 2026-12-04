@@ -14,6 +14,7 @@ Globals:
     Environment:
       Variables:
         EVENTS_TABLE_NAME: !Ref EventsTable
+        POLLS_TABLE_NAME: !Ref PollsTable
 
 # ---------- Parameters ----------
 Parameters:
@@ -65,6 +66,64 @@ Resources:
             Path: /events/{id}
             Method: ANY
 
+  # ===== DynamoDB: tabla Polls (clave compuesta pk/sk) =====
+  # pk = POLL#<pollId>; sk = METADATA | OPTION#<optionId> | VOTE#<voterId>
+  # La unicidad del voto se apoya en la escritura condicionada attribute_not_exists.
+  PollsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub sea-calendar-polls-${Stage}
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+
+  # ===== Lambda: encuestas =====
+  PollsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub sea-calendar-polls-${Stage}
+      Handler: dist/handlers/polls/router.handler
+      CodeUri: .
+      Description: Router REST de encuestas (crear, listar, votar, cerrar, borrar)
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PollsTable
+      Events:
+        PollsRoot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref EventsHttpApi
+            Path: /polls
+            Method: ANY
+        PollsById:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref EventsHttpApi
+            Path: /polls/{id}
+            Method: ANY
+        PollsVote:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref EventsHttpApi
+            Path: /polls/{id}/vote
+            Method: POST
+        PollsClose:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref EventsHttpApi
+            Path: /polls/{id}/close
+            Method: POST
+
   # NOTA: SAM crea automáticamente el permiso apigateway→lambda para los
   # eventos HttpApi adjuntos a la función, no hace falta declararlo a mano.
 
@@ -94,3 +153,6 @@ Outputs:
   EventsTableName:
     Description: Nombre de la tabla DynamoDB
     Value: !Ref EventsTable
+  PollsTableName:
+    Description: Nombre de la tabla de encuestas DynamoDB
+    Value: !Ref PollsTable
