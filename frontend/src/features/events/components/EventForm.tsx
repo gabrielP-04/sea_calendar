@@ -196,10 +196,27 @@ export function EventForm({ initial, onSubmit, onClose }: EventFormProps) {
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
                 Club <span className="text-red-400">*</span>
               </label>
-              <select name="club" value={form.club} onChange={handleChange} className={inputClass('club')}>
-                <option value="">Selecciona un club</option>
-                {CLUBS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <div className="flex flex-wrap gap-2">
+                {CLUBS.map((c) => {
+                  const active = form.club === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => { setForm((f) => ({ ...f, club: c.id })); setErrors((er) => ({ ...er, club: '' })); }}
+                      className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border-2 transition-all"
+                      style={{
+                        borderColor:     active ? c.color : '#e5e7eb',
+                        backgroundColor: active ? c.color + '18' : 'transparent',
+                        color:           active ? c.color : '#6b7280',
+                      }}
+                    >
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color }} />
+                      {c.name}
+                    </button>
+                  );
+                })}
+              </div>
               {errors.club && <p className="text-xs text-red-500 mt-1">{errors.club}</p>}
             </div>
 
