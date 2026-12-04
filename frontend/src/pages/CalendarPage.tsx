@@ -50,6 +50,7 @@ export function CalendarPage() {
           onClose={close}
           onEdit={(e) => setModal({ type: 'edit', event: e })}
           onDelete={(e) => setModal({ type: 'delete', event: e })}
+          onVoted={(updated) => setModal({ type: 'details', event: updated })}
         />
       )}
 
