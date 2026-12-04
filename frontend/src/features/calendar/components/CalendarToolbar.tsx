@@ -9,7 +9,7 @@ interface CalendarToolbarProps {
   onNext: () => void;
   onToday: () => void;
   onViewChange: (view: CalendarViewType) => void;
-  onCreateEvent: () => void;
+  onCreateEvent?: () => void;
 }
 
 export function CalendarToolbar({
@@ -64,14 +64,16 @@ export function CalendarToolbar({
           Filtros
         </button>
 
-        <button
-          onClick={onCreateEvent}
-          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-sm transition-opacity hover:opacity-90"
-          style={{ background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }}
-        >
-          <Plus className="w-4 h-4" />
-          Crear evento
-        </button>
+        {onCreateEvent && (
+          <button
+            onClick={onCreateEvent}
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-sm transition-opacity hover:opacity-90"
+            style={{ background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }}
+          >
+            <Plus className="w-4 h-4" />
+            Crear evento
+          </button>
+        )}
       </div>
     </div>
   );

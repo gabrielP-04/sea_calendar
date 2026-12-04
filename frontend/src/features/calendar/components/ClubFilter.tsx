@@ -3,9 +3,12 @@ import { CLUBS } from '../../../config/clubs';
 interface ClubFilterProps {
   selected: string[];
   onChange: (selected: string[]) => void;
+  subscribedOnly: boolean;
+  onSubscribedOnlyChange: (enabled: boolean) => void;
+  subscribedClubs: string[];
 }
 
-export function ClubFilter({ selected, onChange }: ClubFilterProps) {
+export function ClubFilter({ selected, onChange, subscribedOnly, onSubscribedOnlyChange, subscribedClubs }: ClubFilterProps) {
   const allSelected = selected.length === 0;
 
   const toggle = (id: string) => {
@@ -27,6 +30,18 @@ export function ClubFilter({ selected, onChange }: ClubFilterProps) {
         }`}
       >
         Todos
+      </button>
+      <button
+        onClick={() => onSubscribedOnlyChange(!subscribedOnly)}
+        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border ${
+          subscribedOnly
+            ? 'bg-violet-600 text-white border-violet-600'
+            : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
+        }`}
+        aria-pressed={subscribedOnly}
+        title={`${subscribedClubs.length} clubs suscritos`}
+      >
+        Solo suscritos
       </button>
       {CLUBS.map((club) => {
         const active = selected.includes(club.id);

@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import type { SEAEvent } from '../../../types/event';
 import { getClubById, getClubPastel } from '../../../config/clubs';
-import { X, MapPin, Tag, Clock, FileText, Pencil, Trash2, Vote, CheckCircle2, Timer } from 'lucide-react';
+import { X, MapPin, Tag, Clock, FileText, Pencil, Trash2, Vote, CheckCircle2, Timer, CalendarPlus, CalendarMinus } from 'lucide-react';
 import { eventsService } from '../../../services/eventsService';
 
 interface EventDetailsProps {
   event: SEAEvent;
   onClose: () => void;
-  onEdit: (event: SEAEvent) => void;
-  onDelete: (event: SEAEvent) => void;
+  onEdit?: (event: SEAEvent) => void;
+  onDelete?: (event: SEAEvent) => void;
   onVoted?: (updated: SEAEvent) => void;
+  isRegistered?: boolean;
+  onRegister?: () => void;
+  onUnregister?: () => void;
 }
 
 const fmtFull = (iso: string) =>
@@ -26,7 +29,7 @@ const fmtDate = (iso: string) =>
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 
-export function EventDetails({ event, onClose, onEdit, onDelete, onVoted }: EventDetailsProps) {
+export function EventDetails({ event, onClose, onEdit, onDelete, onVoted, isRegistered, onRegister, onUnregister }: EventDetailsProps) {
   const club = getClubById(event.club);
   const pastel = getClubPastel(event.club);
   const [localEvent, setLocalEvent] = useState<SEAEvent>(event);
@@ -224,19 +227,46 @@ export function EventDetails({ event, onClose, onEdit, onDelete, onVoted }: Even
           </div>
 
           {/* Footer actions */}
-          <div className="flex gap-2 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={() => onEdit(localEvent)}
-              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-violet-600 bg-violet-50 rounded-xl hover:bg-violet-100 transition-colors"
-            >
-              <Pencil className="w-4 h-4" /> Editar
-            </button>
-            <button
-              onClick={() => onDelete(localEvent)}
-              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition-colors"
-            >
-              <Trash2 className="w-4 h-4" /> Eliminar
-            </button>
+          <div className="flex flex-col gap-2 mt-6 pt-5 border-t border-gray-100">
+            {/* Register / unregister */}
+            {(onRegister || onUnregister) && (
+              <button
+                onClick={isRegistered ? onUnregister : onRegister}
+                className={`w-full flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors ${
+                  isRegistered
+                    ? 'bg-red-50 text-red-500 hover:bg-red-100'
+                    : 'text-white hover:opacity-90'
+                }`}
+                style={!isRegistered ? { background: 'linear-gradient(135deg, #7c3aed, #a855f7)' } : {}}
+              >
+                {isRegistered
+                  ? <><CalendarMinus className="w-4 h-4" /> Cancelar inscripción</>
+                  : <><CalendarPlus className="w-4 h-4" /> Inscribirme</>
+                }
+              </button>
+            )}
+
+            {/* Edit / delete — admin only */}
+            {(onEdit || onDelete) && (
+              <div className="flex gap-2">
+                {onEdit && (
+                  <button
+                    onClick={() => onEdit(localEvent)}
+                    className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-violet-600 bg-violet-50 rounded-xl hover:bg-violet-100 transition-colors"
+                  >
+                    <Pencil className="w-4 h-4" /> Editar
+                  </button>
+                )}
+                {onDelete && (
+                  <button
+                    onClick={() => onDelete(localEvent)}
+                    className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" /> Eliminar
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

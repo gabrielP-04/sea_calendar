@@ -5,12 +5,13 @@ import type { CalendarViewType } from './CalendarToolbar';
 import { ClubFilter } from './ClubFilter';
 import { WeekView } from './WeekView';
 import { MonthView } from './MonthView';
+import { useUser } from '../../../context/UserContext';
 
 interface CalendarViewProps {
   events: SEAEvent[];
   loading: boolean;
   onEventClick: (event: SEAEvent) => void;
-  onCreateEvent: () => void;
+  onCreateEvent?: () => void;
 }
 
 function getMonday(d: Date): Date {
@@ -33,16 +34,21 @@ function fmtMonthTitle(month: Date): string {
 }
 
 export function CalendarView({ events, loading, onEventClick, onCreateEvent }: CalendarViewProps) {
+  const { user } = useUser();
   const [selectedClubs, setSelectedClubs] = useState<string[]>([]);
+  const [subscribedOnly, setSubscribedOnly] = useState(false);
   const [currentView, setCurrentView]     = useState<CalendarViewType>('dayGridMonth');
   const [weekStart, setWeekStart]         = useState<Date>(() => getMonday(new Date()));
   const [month, setMonth]                 = useState<Date>(() => {
     const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d;
   });
 
-  const filteredEvents = selectedClubs.length === 0
+  const clubFilteredEvents = selectedClubs.length === 0
     ? events
     : events.filter((e) => selectedClubs.includes(e.club));
+  const filteredEvents = subscribedOnly
+    ? clubFilteredEvents.filter((e) => user.subscribedClubs.includes(e.club))
+    : clubFilteredEvents;
 
   const prevMonth = () => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1));
   const nextMonth = () => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1));
@@ -71,7 +77,13 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
         onCreateEvent={onCreateEvent}
       />
 
-      <ClubFilter selected={selectedClubs} onChange={setSelectedClubs} />
+      <ClubFilter
+        selected={selectedClubs}
+        onChange={setSelectedClubs}
+        subscribedOnly={subscribedOnly}
+        onSubscribedOnlyChange={setSubscribedOnly}
+        subscribedClubs={user.subscribedClubs}
+      />
 
       {loading ? (
         <div className="flex justify-center items-center h-64 text-gray-400 text-sm">
