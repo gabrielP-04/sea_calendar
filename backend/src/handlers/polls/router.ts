@@ -21,6 +21,7 @@ export function createPollRouterHandler(service?: PollService) {
     const segments = event.rawPath.split('/').filter(Boolean);
 
     if (method === 'POST' && segments.length === 1) return handlers.createPoll(event);
+    if (method === 'GET' && segments.length === 1) return handlers.listPolls(event);
 
     if (segments.length >= 2) {
       // Inyecta el id en pathParameters si el runtime no lo hizo (dev server).
