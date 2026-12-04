@@ -2,35 +2,79 @@
 @tailwind components;
 @tailwind utilities;
 
-/* FullCalendar overrides */
-.fc .fc-toolbar-title {
-  font-size: 1.25rem;
-  font-weight: 600;
+/* FullCalendar - hide default toolbar since we use our own */
+.fc .fc-toolbar { display: none !important; }
+
+.fc table { border-collapse: collapse; }
+
+.fc .fc-scrollgrid { border: none !important; }
+.fc .fc-scrollgrid-section > td { border: none !important; }
+
+.fc th { 
+  padding: 10px 0 !important; 
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: #9ca3af !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border: none !important;
+  background: transparent !important;
 }
 
-.fc .fc-button {
-  background-color: #2563eb;
-  border-color: #2563eb;
+.fc td {
+  border-color: #f3f4f6 !important;
 }
 
-.fc .fc-button:hover {
-  background-color: #1d4ed8;
-  border-color: #1d4ed8;
+.fc .fc-daygrid-day {
+  background: transparent;
 }
 
-.fc .fc-button-primary:not(:disabled).fc-button-active,
-.fc .fc-button-primary:not(:disabled):active {
-  background-color: #1e40af;
-  border-color: #1e40af;
+.fc .fc-daygrid-day:hover {
+  background-color: #fafafa !important;
+}
+
+.fc .fc-day-today {
+  background-color: transparent !important;
+}
+
+.fc .fc-day-today .fc-daygrid-day-number {
+  background: #7c3aed;
+  color: white !important;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fc .fc-daygrid-day-number {
+  font-size: 0.8rem;
+  color: #6b7280;
+  padding: 6px 8px !important;
+  font-weight: 500;
+}
+
+.fc .fc-daygrid-day-top {
+  flex-direction: row !important;
 }
 
 .fc-event {
-  cursor: pointer;
-  border-radius: 4px;
-  padding: 2px 4px;
-  font-size: 0.8rem;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 2px 6px !important;
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  margin: 1px 2px !important;
 }
 
-.fc-day-today {
-  background-color: #eff6ff !important;
+.fc-event:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+  transition: all 0.15s ease;
+}
+
+.fc .fc-daygrid-event-harness {
+  margin-bottom: 2px;
 }

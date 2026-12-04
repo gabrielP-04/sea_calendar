@@ -4,7 +4,7 @@ import type { CalendarRef } from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/react/daygrid';
 import interactionPlugin from '@fullcalendar/react/interaction';
 import type { SEAEvent } from '../../../types/event';
-import { getClubColor } from '../../../config/clubs';
+import { getClubPastel } from '../../../config/clubs';
 import { CalendarToolbar } from './CalendarToolbar';
 import { ClubFilter } from './ClubFilter';
 
@@ -24,15 +24,19 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
     ? events
     : events.filter((e) => selectedClubs.includes(e.club));
 
-  const fcEvents = filteredEvents.map((e) => ({
-    id: e.id,
-    title: e.title,
-    start: e.startDate,
-    end: e.endDate,
-    backgroundColor: getClubColor(e.club),
-    borderColor: getClubColor(e.club),
-    extendedProps: { seaEvent: e },
-  }));
+  const fcEvents = filteredEvents.map((e) => {
+    const pastel = getClubPastel(e.club);
+    return {
+      id: e.id,
+      title: e.title,
+      start: e.startDate,
+      end: e.endDate,
+      backgroundColor: pastel.bg,
+      borderColor: pastel.border,
+      textColor: pastel.text,
+      extendedProps: { seaEvent: e },
+    };
+  });
 
   const updateTitle = () => {
     const api = calendarRef.current?.getApi();
@@ -40,7 +44,7 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div className="bg-white/70 backdrop-blur-sm rounded-2xl shadow-sm border border-white/80 p-6 flex-1">
       <CalendarToolbar
         title={title}
         onPrev={() => { calendarRef.current?.getApi().prev(); updateTitle(); }}
@@ -49,17 +53,13 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
         onCreateEvent={onCreateEvent}
       />
 
-      <div className="mb-4">
-        <ClubFilter selected={selectedClubs} onChange={setSelectedClubs} />
-      </div>
+      <ClubFilter selected={selectedClubs} onChange={setSelectedClubs} />
 
-      {loading && (
-        <div className="flex justify-center items-center h-32 text-gray-400">
+      {loading ? (
+        <div className="flex justify-center items-center h-64 text-gray-400 text-sm">
           Cargando eventos...
         </div>
-      )}
-
-      {!loading && (
+      ) : (
         <FullCalendar
           ref={calendarRef}
           plugins={[dayGridPlugin, interactionPlugin]}
@@ -68,8 +68,7 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
           headerToolbar={false}
           events={fcEvents}
           eventClick={(info) => {
-            const seaEvent = info.event.extendedProps.seaEvent as SEAEvent;
-            onEventClick(seaEvent);
+            onEventClick(info.event.extendedProps.seaEvent as SEAEvent);
           }}
           viewDidMount={updateTitle}
           datesSet={updateTitle}

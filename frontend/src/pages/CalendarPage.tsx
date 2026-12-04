@@ -5,6 +5,7 @@ import { CalendarView } from '../features/calendar/components/CalendarView';
 import { EventDetails } from '../features/events/components/EventDetails';
 import { EventForm } from '../features/events/components/EventForm';
 import { DeleteEventDialog } from '../features/events/components/DeleteEventDialog';
+import { Sidebar } from '../components/layout/Sidebar';
 
 type Modal =
   | { type: 'details'; event: SEAEvent }
@@ -20,21 +21,17 @@ export function CalendarPage() {
   const close = () => setModal(null);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm tracking-wide">
-            SEA
-          </div>
-          <h1 className="text-lg font-semibold text-gray-800">Calendario Compartido</h1>
-        </div>
-      </header>
+    <div className="flex min-h-screen p-4 gap-4">
+      <Sidebar />
 
-      {/* Main */}
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main className="flex-1 flex flex-col gap-4 min-w-0">
+        {/* Page header */}
+        <div className="flex items-center justify-between pt-2 px-1">
+          <h1 className="text-2xl font-bold text-gray-800">Eventos</h1>
+        </div>
+
         {error && (
-          <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+          <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
             {error}
           </div>
         )}
@@ -47,7 +44,6 @@ export function CalendarPage() {
         />
       </main>
 
-      {/* Modals */}
       {modal?.type === 'details' && (
         <EventDetails
           event={modal.event}

@@ -1,6 +1,6 @@
 import type { SEAEvent } from '../../../types/event';
-import { getClubById } from '../../../config/clubs';
-import { X, MapPin, Tag, Clock, Building2, Pencil, Trash2 } from 'lucide-react';
+import { getClubById, getClubPastel } from '../../../config/clubs';
+import { X, MapPin, Tag, Clock, FileText, Pencil, Trash2 } from 'lucide-react';
 
 interface EventDetailsProps {
   event: SEAEvent;
@@ -11,83 +11,93 @@ interface EventDetailsProps {
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString('es-ES', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    weekday: 'long', day: 'numeric', month: 'long',
     hour: '2-digit', minute: '2-digit',
   });
 
 export function EventDetails({ event, onClose, onEdit, onDelete }: EventDetailsProps) {
   const club = getClubById(event.club);
+  const pastel = getClubPastel(event.club);
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div
-        className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-2">
+        {/* Colored top bar */}
+        <div className="h-2 w-full" style={{ backgroundColor: pastel.border }} />
+
+        <div className="p-6">
+          <div className="flex items-start justify-between mb-4">
             {club && (
               <span
-                className="px-2 py-0.5 rounded-full text-xs font-semibold text-white"
-                style={{ backgroundColor: club.color }}
+                className="px-3 py-1 rounded-full text-xs font-semibold"
+                style={{ backgroundColor: pastel.bg, color: pastel.text }}
               >
                 {club.name}
               </span>
             )}
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <h2 className="text-xl font-bold text-gray-900 mb-4">{event.title}</h2>
-
-        <div className="space-y-3 text-sm text-gray-700">
-          <div className="flex gap-2">
-            <Clock className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-            <div>
-              <p>{fmt(event.startDate)}</p>
-              <p className="text-gray-400">→ {fmt(event.endDate)}</p>
-            </div>
+            <button onClick={onClose} className="text-gray-300 hover:text-gray-500 transition-colors">
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          {event.location && (
-            <div className="flex gap-2">
-              <MapPin className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-              <span>{event.location}</span>
-            </div>
-          )}
+          <h2 className="text-xl font-bold text-gray-900 mb-5">{event.title}</h2>
 
-          {event.category && (
-            <div className="flex gap-2">
-              <Tag className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-              <span>{event.category}</span>
+          <div className="space-y-3">
+            <div className="flex gap-3 items-start">
+              <div className="p-1.5 rounded-lg bg-violet-50">
+                <Clock className="w-4 h-4 text-violet-500" />
+              </div>
+              <div className="text-sm text-gray-600">
+                <p>{fmt(event.startDate)}</p>
+                <p className="text-gray-400 text-xs mt-0.5">hasta {fmt(event.endDate)}</p>
+              </div>
             </div>
-          )}
 
-          {event.description && (
-            <div className="flex gap-2">
-              <Building2 className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-              <p>{event.description}</p>
-            </div>
-          )}
-        </div>
+            {event.location && (
+              <div className="flex gap-3 items-center">
+                <div className="p-1.5 rounded-lg bg-pink-50">
+                  <MapPin className="w-4 h-4 text-pink-500" />
+                </div>
+                <span className="text-sm text-gray-600">{event.location}</span>
+              </div>
+            )}
 
-        {/* Actions */}
-        <div className="flex gap-2 mt-6 pt-4 border-t border-gray-100">
-          <button
-            onClick={() => onEdit(event)}
-            className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
-          >
-            <Pencil className="w-4 h-4" /> Editar
-          </button>
-          <button
-            onClick={() => onDelete(event)}
-            className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
-          >
-            <Trash2 className="w-4 h-4" /> Eliminar
-          </button>
+            {event.category && (
+              <div className="flex gap-3 items-center">
+                <div className="p-1.5 rounded-lg bg-orange-50">
+                  <Tag className="w-4 h-4 text-orange-500" />
+                </div>
+                <span className="text-sm text-gray-600">{event.category}</span>
+              </div>
+            )}
+
+            {event.description && (
+              <div className="flex gap-3 items-start">
+                <div className="p-1.5 rounded-lg bg-gray-50">
+                  <FileText className="w-4 h-4 text-gray-400" />
+                </div>
+                <p className="text-sm text-gray-600 leading-relaxed">{event.description}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-2 mt-6 pt-5 border-t border-gray-100">
+            <button
+              onClick={() => onEdit(event)}
+              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-violet-600 bg-violet-50 rounded-xl hover:bg-violet-100 transition-colors"
+            >
+              <Pencil className="w-4 h-4" /> Editar
+            </button>
+            <button
+              onClick={() => onDelete(event)}
+              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition-colors"
+            >
+              <Trash2 className="w-4 h-4" /> Eliminar
+            </button>
+          </div>
         </div>
       </div>
     </div>

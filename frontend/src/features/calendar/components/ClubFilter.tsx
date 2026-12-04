@@ -17,31 +17,28 @@ export function ClubFilter({ selected, onChange }: ClubFilterProps) {
   };
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      <span className="text-sm font-medium text-gray-600 mr-1">Clubs:</span>
-
+    <div className="flex flex-wrap gap-2 items-center mb-4">
       <button
         onClick={() => onChange([])}
-        className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border ${
           allSelected
-            ? 'bg-gray-800 text-white'
-            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            ? 'bg-violet-600 text-white border-violet-600'
+            : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
         }`}
       >
         Todos
       </button>
-
       {CLUBS.map((club) => {
         const active = selected.includes(club.id);
         return (
           <button
             key={club.id}
             onClick={() => toggle(club.id)}
-            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors border-2`}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border"
             style={{
-              borderColor: club.color,
-              backgroundColor: active ? club.color : 'transparent',
-              color: active ? '#fff' : club.color,
+              backgroundColor: active ? club.color : 'white',
+              borderColor: active ? club.color : '#e5e7eb',
+              color: active ? 'white' : '#6b7280',
             }}
           >
             {club.name}
