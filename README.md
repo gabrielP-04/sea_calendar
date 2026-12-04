@@ -1,4 +1,35 @@
-# sea-calendar — Especificación del Proyecto
+# sea-calendar
+
+## Cómo ejecutar el proyecto
+
+### Requisitos
+
+- Node.js y npm instalados.
+
+### Frontend (modo local con datos mock)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite mostrará la URL local en la terminal (normalmente `http://localhost:5173`). Para usar los datos mock, deja `VITE_API_URL` vacío; puedes copiar `frontend/.env.example` a `frontend/.env` si necesitas configurar esta variable.
+
+### Comandos disponibles
+
+Desde `frontend/`:
+
+```bash
+npm run dev      # servidor de desarrollo
+npm run build    # comprobación TypeScript y compilación de producción
+npm run preview  # sirve localmente la compilación
+npm run lint     # ejecuta Oxlint
+```
+
+El directorio `backend/` todavía no tiene scripts de ejecución configurados. Para usar una API, define `VITE_API_URL` con la URL base del backend.
+
+---
 
 ## 1. Descripción General
 
