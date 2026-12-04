@@ -237,7 +237,7 @@ Al hacer clic en un evento se debe abrir un modal o panel de detalle.
 Mostrar:
 - Título del evento.
 - Descripción.
-- Club.
+- Clubs organizadores.
 - Fecha y hora de inicio.
 - Fecha y hora de fin.
 - Ubicación.
@@ -249,7 +249,7 @@ Proporcionar un formulario para crear un evento.
 
 Campos obligatorios:
 - Título.
-- Club.
+- Clubs organizadores.
 - Fecha y hora de inicio.
 - Fecha y hora de fin.
 
@@ -282,3 +282,220 @@ Los usuarios deben poder eliminar eventos.
 Antes de eliminar, mostrar un diálogo de confirmación.
 
 Tras la eliminación exitosa, eliminar el evento del calendario.
+
+
+## 6. Contrato de la API
+
+Esta sección define el contrato entre frontend y backend para que ambos desarrolladores puedan trabajar en paralelo. **Los nombres de rutas, métodos, parámetros y campos de las respuestas deben mantenerse coordinados.**
+
+### URL base
+
+El frontend debe leer la URL base desde una variable de entorno, por ejemplo:
+
+```env
+VITE_API_BASE_URL=https://<api-id>.execute-api.<region>.amazonaws.com/<stage>
+```
+
+Los endpoints siguientes se construyen añadiendo las rutas indicadas a esa URL base.
+
+### Modelo de evento
+
+Un evento se almacena una sola vez, aunque lo organicen varios clubs. Para representar la coorganización se utiliza `clubIds`, un array de identificadores:
+
+```json
+{
+  "id": "uuid",
+  "title": "Hackathon SEA",
+  "description": "Evento de innovación y emprendimiento",
+  "clubIds": ["ucm", "uc3m"],
+  "category": "hackathon",
+  "startAt": "2026-12-15T10:00:00.000Z",
+  "endAt": "2026-12-15T18:00:00.000Z",
+  "timeZone": "Europe/Madrid",
+  "location": "Madrid",
+  "capacity": 100,
+  "status": "published",
+  "createdAt": "2026-12-01T10:00:00.000Z",
+  "updatedAt": "2026-12-01T10:00:00.000Z"
+}
+```
+
+| Campo | Tipo | Obligatorio al crear | Descripción |
+|---|---|---:|---|
+| `id` | string | No | Lo genera el backend (UUID). |
+| `title` | string | Sí | Nombre del evento. |
+| `description` | string | No | Descripción del evento. |
+| `clubIds` | string[] | Sí | IDs de los clubs organizadores; mínimo un club. |
+| `category` | string | No | Categoría del evento. |
+| `startAt` | string | Sí | Fecha/hora de inicio en ISO 8601. |
+| `endAt` | string | Sí | Fecha/hora de fin en ISO 8601; debe ser posterior a `startAt`. |
+| `timeZone` | string | No | Zona horaria, por ejemplo `Europe/Madrid`. |
+| `location` | string | No | Lugar o enlace del evento. |
+| `capacity` | number | No | Capacidad informativa del evento; no implica gestión de inscripciones. |
+| `status` | string | No | Estado del evento. |
+| `createdAt` | string | No | Lo genera el backend. |
+| `updatedAt` | string | No | Lo genera/actualiza el backend. |
+
+`createdBy` no forma parte del contrato del MVP porque el README establece que no hay autenticación.
+
+### Endpoints
+
+#### 1. Listar eventos — `GET /events`
+
+Devuelve los eventos del calendario global. Sin filtros, devuelve eventos de todos los clubs.
+
+Query parameters opcionales:
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `from` | string | Inicio del rango de fechas (ISO 8601). |
+| `to` | string | Fin del rango de fechas (ISO 8601). |
+| `clubId` | string | Devuelve eventos cuyo `clubIds` incluya ese club. |
+| `category` | string | Filtra por categoría. |
+| `search` | string | Búsqueda por texto en el título. |
+| `limit` | number | Máximo de elementos solicitados. |
+| `nextToken` | string | Token opaco devuelto por la página anterior. |
+
+Ejemplo:
+
+```http
+GET /events?from=2026-12-01T00:00:00.000Z&to=2026-12-31T23:59:59.000Z&clubId=ucm&limit=20
+```
+
+Respuesta `200 OK`:
+
+```json
+{
+  "items": [
+    {
+      "id": "event-uuid",
+      "title": "Hackathon SEA",
+      "clubIds": ["ucm", "uc3m"],
+      "startAt": "2026-12-15T10:00:00.000Z",
+      "endAt": "2026-12-15T18:00:00.000Z"
+    }
+  ],
+  "nextToken": null
+}
+```
+
+Cuando haya más resultados, `nextToken` contendrá un token que el frontend enviará en la siguiente petición. Cuando no haya más resultados, será `null`.
+
+#### 2. Crear evento — `POST /events`
+
+Crea un evento. El backend genera `id`, `createdAt` y `updatedAt`.
+
+Body:
+
+```json
+{
+  "title": "Hackathon SEA",
+  "description": "Evento de innovación y emprendimiento",
+  "clubIds": ["ucm", "uc3m"],
+  "category": "hackathon",
+  "startAt": "2026-12-15T10:00:00.000Z",
+  "endAt": "2026-12-15T18:00:00.000Z",
+  "timeZone": "Europe/Madrid",
+  "location": "Madrid",
+  "capacity": 100,
+  "status": "published"
+}
+```
+
+Respuesta `201 Created`: devuelve el objeto de evento creado, incluyendo los campos generados por el backend.
+
+#### 3. Obtener detalle — `GET /events/{id}`
+
+Devuelve un único evento.
+
+Ejemplo:
+
+```http
+GET /events/event-uuid
+```
+
+Respuesta `200 OK`: devuelve el objeto de evento. Si no existe, devuelve `404 Not Found`.
+
+#### 4. Actualizar evento — `PUT /events/{id}`
+
+Actualiza un evento existente. El frontend enviará los campos editables del evento. `id` y `createdAt` no son modificables; el backend actualiza `updatedAt`.
+
+Ejemplo:
+
+```http
+PUT /events/event-uuid
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Hackathon SEA 2026",
+  "clubIds": ["ucm", "upm"],
+  "startAt": "2026-12-16T10:00:00.000Z",
+  "endAt": "2026-12-16T18:00:00.000Z"
+}
+```
+
+Respuesta `200 OK`: devuelve el evento actualizado. Si no existe, devuelve `404 Not Found`. Los campos obligatorios y las fechas deben seguir cumpliendo las validaciones del modelo.
+
+#### 5. Eliminar evento — `DELETE /events/{id}`
+
+Elimina el evento indicado.
+
+Ejemplo:
+
+```http
+DELETE /events/event-uuid
+```
+
+Respuesta `204 No Content` si se elimina correctamente. Si no existe, devuelve `404 Not Found`.
+
+### Formato de errores
+
+Todas las respuestas de error deben usar JSON con una estructura consistente:
+
+```json
+{
+  "message": "Descripción breve del error"
+}
+```
+
+Códigos esperados:
+
+| Código | Uso |
+|---|---|
+| `400` | Body inválido, campos obligatorios ausentes o fechas incorrectas. |
+| `404` | El evento solicitado no existe. |
+| `500` | Error inesperado del servidor. |
+
+### Reglas compartidas frontend/backend
+
+- Las fechas se intercambian en formato ISO 8601. El frontend debe enviar fechas con zona horaria explícita.
+- `clubIds` siempre es un array, aunque el evento tenga un único club organizador.
+- Un evento coorganizado aparece una sola vez en el calendario.
+- El filtro `clubId` devuelve eventos en los que ese club figure dentro de `clubIds`.
+- El calendario global muestra todos los eventos por defecto.
+- El backend no gestiona inscripciones ni asistentes en este MVP.
+- No hay autenticación en este MVP: los endpoints CRUD son públicos, tal como se indica en el alcance. No utilizar este diseño en producción sin añadir autenticación y autorización.
+
+### Responsabilidades para trabajar en paralelo
+
+**Backend**
+- Implementar los cinco endpoints definidos en esta sección.
+- Persistir y consultar eventos en DynamoDB.
+- Validar el modelo y los rangos de fechas.
+- Implementar la paginación con `nextToken`.
+- Mantener las respuestas y códigos HTTP de este contrato.
+
+**Frontend**
+- Implementar `eventsService.ts` para consumir estos endpoints.
+- Definir el tipo TypeScript `Event` siguiendo el modelo de esta sección.
+- Implementar calendario, filtros, detalle y formularios CRUD.
+- Configurar `VITE_API_BASE_URL` en el entorno.
+- No llamar directamente a DynamoDB ni asumir rutas distintas a las documentadas.
+
+**Integración**
+- Ambos desarrolladores deben usar este README como contrato común.
+- Si se cambia un endpoint, parámetro o campo, actualizar primero esta sección y coordinar el cambio con el otro desarrollador.
+- Mientras el backend no esté desplegado, el frontend puede trabajar con mocks que respeten exactamente este contrato.
+

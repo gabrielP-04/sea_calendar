@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "SEA Calendar API (dev)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección para probar el backend en local (npm run dev en backend/). El id se crea con POST y se pega en las peticiones con {id}. Encuestas: guarda pollId, creatorToken (de la creación) y un optionId del detalle para votar."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    },
+    {
+      "key": "pollId",
+      "value": ""
+    },
+    {
+      "key": "creatorToken",
+      "value": ""
+    },
+    {
+      "key": "voterId",
+      "value": "v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar eventos",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        }
+      }
+    },
+    {
+      "name": "1b. Listar con filtros",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/events?from=2026-12-01T00:00:00.000Z&to=2026-12-31T23:59:59.000Z&clubId=ucm&limit=20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "2026-12-01T00:00:00.000Z"
+            },
+            {
+              "key": "to",
+              "value": "2026-12-31T23:59:59.000Z"
+            },
+            {
+              "key": "clubId",
+              "value": "ucm"
+            },
+            {
+              "key": "category",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Crear evento",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Hackathon SEA\",\n  \"description\": \"Evento de innovación y emprendimiento\",\n  \"clubIds\": [\"ucm\", \"uc3m\"],\n  \"category\": \"hackathon\",\n  \"startAt\": \"2026-12-15T10:00:00.000Z\",\n  \"endAt\": \"2026-12-15T18:00:00.000Z\",\n  \"timeZone\": \"Europe/Madrid\",\n  \"location\": \"Madrid\",\n  \"capacity\": 100,\n  \"status\": \"published\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Detalle de evento",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Actualizar evento",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Hackathon SEA 2026\",\n  \"clubIds\": [\"ucm\", \"upm\"],\n  \"startAt\": \"2026-12-16T10:00:00.000Z\",\n  \"endAt\": \"2026-12-16T18:00:00.000Z\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Eliminar evento",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Errores: crear inválido (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"clubIds\": [\"ucm\"],\n  \"startAt\": \"2026-12-15T10:00:00.000Z\",\n  \"endAt\": \"2026-12-15T09:00:00.000Z\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Errores: detalle inexistente (404)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/events/no-existe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "no-existe"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Crear encuesta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Voter-Id",
+            "value": "mi-voter-id"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/polls",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "polls"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Cena de fin de hackathon\",\n  \"description\": \"Elige sitio\",\n  \"allowMultiple\": false,\n  \"options\": [\n    \"Pizzeria\",\n    \"Ramen\",\n    \"Sushi\"\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Listar encuestas",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/polls",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "polls"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Detalle encuesta (con myVote)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/polls/{{pollId}}?voterId={{voterId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "polls",
+            "{{pollId}}"
+          ],
+          "query": [
+            {
+              "key": "voterId",
+              "value": "{{voterId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Votar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Voter-Id",
+            "value": "{{voterId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/polls/{{pollId}}/vote",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "polls",
+            "{{pollId}}",
+            "vote"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"optionId\": \"pegar-aqui-option-id\"\n}"
+        }
+      }
+    },
+    {
+      "name": "10. Cerrar encuesta (creador)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Creator-Token",
+            "value": "{{creatorToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/polls/{{pollId}}/close",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "polls",
+            "{{pollId}}",
+            "close"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Borrar encuesta (creador)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Creator-Token",
+            "value": "{{creatorToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/polls/{{pollId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "polls",
+            "{{pollId}}"
+          ]
+        }
+      }
+    }
+  ]
+}
