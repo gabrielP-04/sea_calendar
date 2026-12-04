@@ -1,8 +1,8 @@
-# SEA Shared Calendar — Especificación del Proyecto
+# sea-calendar — Especificación del Proyecto
 
 ## 1. Descripción General
 
-Aplicación web llamada **SEA Shared Calendar** para la Spanish Entrepreneurship Association (SEA).
+Aplicación web llamada **sea-calendar** para la Spanish Entrepreneurship Association (SEA).
 
 SEA está formada por varios clubs de emprendimiento universitario. El objetivo de esta aplicación es centralizar los eventos de todos los clubs en un único calendario compartido.
 
@@ -45,7 +45,100 @@ Este es un MVP para un hackathon. Evitar complejidad innecesaria.
 
 No hay autenticación en este MVP. Todos los endpoints CRUD son accesibles sin login. Esta es una simplificación deliberada para el hackathon y no debe considerarse apta para producción.
 
-## 3. Stack Tecnológico
+## 3. Estructura del Proyecto
+
+```
+sea-shared-calendar/
+│
+├── frontend/                  # Developer B
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   │
+│   │   ├── components/        # Reusable UI components
+│   │   │   ├── ui/            # shadcn components
+│   │   │   ├── layout/
+│   │   │   └── common/
+│   │   │
+│   │   ├── features/
+│   │   │   └── calendar/
+│   │   │       ├── components/
+│   │   │       │   ├── CalendarView.tsx
+│   │   │       │   ├── CalendarToolbar.tsx
+│   │   │       │   ├── ClubFilter.tsx
+│   │   │       │   └── EventCard.tsx
+│   │   │       │
+│   │   │       ├── hooks/
+│   │   │       │   └── useEvents.ts
+│   │   │       │
+│   │   │       └── utils/
+│   │   │
+│   │   ├── features/
+│   │   │   └── events/
+│   │   │       ├── components/
+│   │   │       │   ├── EventForm.tsx
+│   │   │       │   ├── EventDetails.tsx
+│   │   │       │   └── DeleteEventDialog.tsx
+│   │   │       └── hooks/
+│   │   │
+│   │   ├── pages/
+│   │   │   └── CalendarPage.tsx
+│   │   │
+│   │   ├── services/
+│   │   │   ├── api.ts
+│   │   │   └── eventsService.ts
+│   │   │
+│   │   ├── config/
+│   │   │   └── clubs.ts
+│   │   │
+│   │   ├── types/
+│   │   │   └── event.ts
+│   │   │
+│   │   ├── mocks/
+│   │   │   └── events.ts
+│   │   │
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   │
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── backend/                   # Developer A
+│   ├── src/
+│   │   ├── handlers/
+│   │   │   └── events/
+│   │   │       ├── getEvents.ts
+│   │   │       ├── getEvent.ts
+│   │   │       ├── createEvent.ts
+│   │   │       ├── updateEvent.ts
+│   │   │       └── deleteEvent.ts
+│   │   │
+│   │   ├── services/
+│   │   │   └── eventService.ts
+│   │   │
+│   │   ├── repositories/
+│   │   │   └── eventRepository.ts
+│   │   │
+│   │   ├── validation/
+│   │   │   └── eventValidation.ts
+│   │   │
+│   │   └── types/
+│   │       └── event.ts
+│   │
+│   ├── template.yaml
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── docs/
+│   ├── API.md
+│   └── ARCHITECTURE.md
+│
+├── .gitignore
+└── README.md
+```
+
+## 4. Stack Tecnológico
 
 ### Frontend
 - React
@@ -71,7 +164,7 @@ No hay autenticación en este MVP. Todos los endpoints CRUD son accesibles sin l
 
 No introducir servicios de infraestructura adicionales salvo que sea estrictamente necesario.
 
-## 4. Requisitos Funcionales
+## 5. Requisitos Funcionales
 
 ### RF-01: Calendario Global
 
