@@ -2,17 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* FullCalendar - hide default toolbar since we use our own */
+/* ---- FullCalendar base ---- */
 .fc .fc-toolbar { display: none !important; }
-
 .fc table { border-collapse: collapse; }
-
 .fc .fc-scrollgrid { border: none !important; }
 .fc .fc-scrollgrid-section > td { border: none !important; }
 
-.fc th { 
-  padding: 10px 0 !important; 
-  font-size: 0.75rem !important;
+/* Day headers */
+.fc th {
+  padding: 10px 0 !important;
+  font-size: 0.72rem !important;
   font-weight: 600 !important;
   color: #9ca3af !important;
   text-transform: uppercase !important;
@@ -21,28 +20,18 @@
   background: transparent !important;
 }
 
-.fc td {
-  border-color: #f3f4f6 !important;
-}
+/* Grid cells */
+.fc td { border-color: #f3f4f6 !important; }
+.fc .fc-daygrid-day:hover { background-color: #fafafa !important; }
+.fc .fc-day-today { background-color: #faf5ff !important; }
 
-.fc .fc-daygrid-day {
-  background: transparent;
-}
-
-.fc .fc-daygrid-day:hover {
-  background-color: #fafafa !important;
-}
-
-.fc .fc-day-today {
-  background-color: transparent !important;
-}
-
+/* Today number highlight */
 .fc .fc-day-today .fc-daygrid-day-number {
   background: #7c3aed;
   color: white !important;
   border-radius: 50%;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,27 +43,60 @@
   padding: 6px 8px !important;
   font-weight: 500;
 }
+.fc .fc-daygrid-day-top { flex-direction: row !important; }
 
-.fc .fc-daygrid-day-top {
-  flex-direction: row !important;
-}
-
-.fc-event {
+/* Month events */
+.fc-daygrid-event {
   border: none !important;
-  border-radius: 8px !important;
+  border-radius: 7px !important;
   padding: 2px 6px !important;
   font-size: 0.72rem !important;
   font-weight: 500 !important;
   cursor: pointer !important;
   margin: 1px 2px !important;
 }
+.fc-daygrid-event:hover { opacity: 0.85; }
 
-.fc-event:hover {
-  opacity: 0.85;
-  transform: translateY(-1px);
-  transition: all 0.15s ease;
+/* ---- Timegrid (week view) ---- */
+.fc .fc-timegrid-slot { height: 48px !important; border-color: #f3f4f6 !important; }
+.fc .fc-timegrid-slot-label {
+  font-size: 0.7rem !important;
+  color: #9ca3af !important;
+  font-weight: 500 !important;
+  vertical-align: top !important;
+  padding-top: 4px !important;
 }
+.fc .fc-timegrid-axis { border: none !important; }
+.fc .fc-timegrid-col { border-color: #f3f4f6 !important; }
+.fc .fc-timegrid-col.fc-day-today { background-color: #faf5ff !important; }
+.fc .fc-timegrid-now-indicator-line { border-color: #7c3aed !important; border-width: 2px !important; }
+.fc .fc-timegrid-now-indicator-arrow { border-top-color: #7c3aed !important; border-bottom-color: #7c3aed !important; }
 
-.fc .fc-daygrid-event-harness {
-  margin-bottom: 2px;
+/* Week timegrid events */
+.fc-timegrid-event {
+  border-radius: 10px !important;
+  border-left-width: 3px !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  padding: 4px 8px !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+}
+.fc-timegrid-event:hover { opacity: 0.9; transform: translateY(-1px); transition: all 0.1s ease; }
+.fc-timegrid-event .fc-event-title { font-size: 0.75rem !important; font-weight: 600 !important; }
+.fc-timegrid-event .fc-event-time  { font-size: 0.65rem !important; font-weight: 500 !important; opacity: 0.8 !important; }
+
+/* Week day header with number */
+.fc .fc-col-header-cell {
+  padding: 8px 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+.fc .fc-col-header-cell-cushion {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: #6b7280 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
 }
