@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEA Shared Calendar — Mockup</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+<!-- Header -->
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white grid place-items-center font-bold">SEA</div>
+      <span class="font-semibold">SEA Shared Calendar</span>
+    </div>
+    <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
+      + Nuevo evento
+    </button>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 py-6 flex gap-6">
+
+  <!-- Sidebar: filtros -->
+  <aside class="w-56 shrink-0">
+    <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-3">Clubes</h2>
+    <ul class="space-y-2">
+      <li>
+        <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 cursor-pointer">
+          <input type="checkbox" checked class="accent-blue-600">
+          <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+          <span class="text-sm">UCM</span>
+        </label>
+      </li>
+      <li>
+        <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 cursor-pointer">
+          <input type="checkbox" checked class="accent-green-600">
+          <span class="w-3 h-3 rounded-full bg-green-600"></span>
+          <span class="text-sm">UPM</span>
+        </label>
+      </li>
+      <li>
+        <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 cursor-pointer">
+          <input type="checkbox" checked class="accent-orange-600">
+          <span class="w-3 h-3 rounded-full bg-orange-600"></span>
+          <span class="text-sm">UC3M</span>
+        </label>
+      </li>
+      <li>
+        <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 cursor-pointer">
+          <input type="checkbox" checked class="accent-violet-600">
+          <span class="w-3 h-3 rounded-full bg-violet-600"></span>
+          <span class="text-sm">Otros SEA</span>
+        </label>
+      </li>
+    </ul>
+    <button class="mt-4 w-full text-sm text-slate-500 hover:text-slate-800 border border-slate-200 rounded-lg py-1.5 bg-white">
+      Limpiar filtros
+    </button>
+  </aside>
+
+  <!-- Calendario -->
+  <main class="flex-1 bg-white rounded-2xl border border-slate-200 p-4">
+    <!-- Toolbar -->
+    <div class="flex items-center gap-3 mb-4">
+      <button class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-100 grid place-items-center">‹</button>
+      <button class="px-3 h-9 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-medium">Hoy</button>
+      <button class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-100 grid place-items-center">›</button>
+      <h1 class="text-lg font-semibold ml-2">Diciembre 2025</h1>
+    </div>
+
+    <!-- Rejilla -->
+    <div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-500 mb-1">
+      <div class="py-1">Lun</div><div class="py-1">Mar</div><div class="py-1">Mié</div>
+      <div class="py-1">Jue</div><div class="py-1">Vie</div><div class="py-1">Sáb</div><div class="py-1">Dom</div>
+    </div>
+    <div class="grid grid-cols-7 gap-px bg-slate-200 rounded-lg overflow-hidden border border-slate-200">
+      <!-- semana 1 (noviembre, gris) -->
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">1</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">2</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">3</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">4</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">5</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">6</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">7</div>
+
+      <!-- semana 2 -->
+      <div class="bg-white p-2 min-h-24 text-sm">8</div>
+      <div class="bg-white p-2 min-h-24 text-sm">9</div>
+      <div class="bg-white p-2 min-h-24 text-sm">10
+        <div class="mt-1 text-[10px] leading-tight px-1.5 py-0.5 rounded bg-blue-600 text-white truncate cursor-pointer">Pitch Night UCM</div>
+      </div>
+      <div class="bg-white p-2 min-h-24 text-sm">11</div>
+      <div class="bg-white p-2 min-h-24 text-sm">12</div>
+      <div class="bg-white p-2 min-h-24 text-sm">13</div>
+      <div class="bg-white p-2 min-h-24 text-sm">14</div>
+
+      <!-- semana 3 -->
+      <div class="bg-white p-2 min-h-24 text-sm">15</div>
+      <div class="bg-white p-2 min-h-24 text-sm">16
+        <div class="mt-1 text-[10px] leading-tight px-1.5 py-0.5 rounded bg-green-600 text-white truncate cursor-pointer">Workshop Lean Startup</div>
+      </div>
+      <div class="bg-white p-2 min-h-24 text-sm">17</div>
+      <div class="bg-white p-2 min-h-24 text-sm">18
+        <div class="mt-1 text-[10px] leading-tight px-1.5 py-0.5 rounded bg-orange-600 text-white truncate cursor-pointer">Networking UC3M</div>
+      </div>
+      <div class="bg-white p-2 min-h-24 text-sm">19</div>
+      <div class="bg-white p-2 min-h-24 text-sm">20</div>
+      <div class="bg-white p-2 min-h-24 text-sm">21</div>
+
+      <!-- semana 4 -->
+      <div class="bg-white p-2 min-h-24 text-sm">22</div>
+      <div class="bg-white p-2 min-h-24 text-sm">23</div>
+      <div class="bg-white p-2 min-h-24 text-sm">24</div>
+      <div class="bg-white p-2 min-h-24 text-sm">25</div>
+      <div class="bg-white ring-2 ring-indigo-500 ring-inset p-2 min-h-24 text-sm font-semibold text-indigo-600">26 Hoy
+        <div class="mt-1 text-[10px] leading-tight px-1.5 py-0.5 rounded bg-violet-600 text-white truncate cursor-pointer">Demoday SEA</div>
+      </div>
+      <div class="bg-white p-2 min-h-24 text-sm">27</div>
+      <div class="bg-white p-2 min-h-24 text-sm">28</div>
+
+      <!-- semana 5 -->
+      <div class="bg-white p-2 min-h-24 text-sm">29</div>
+      <div class="bg-white p-2 min-h-24 text-sm">30</div>
+      <div class="bg-white p-2 min-h-24 text-sm">31</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">1</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">2</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">3</div>
+      <div class="bg-slate-50 text-slate-300 p-2 min-h-24 text-sm">4</div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: detalle de evento (representación) -->
+<div class="fixed inset-0 bg-slate-900/40 grid place-items-center p-4" style="margin-top:40px">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+    <div class="flex items-start justify-between">
+      <h3 class="text-lg font-semibold">Pitch Night UCM</h3>
+      <button class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <div class="mt-4 space-y-2 text-sm">
+      <p><span class="text-slate-500">Club:</span> <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>UCM</span></p>
+      <p><span class="text-slate-500">Inicio:</span> 10 dic 2025 · 18:00</p>
+      <p><span class="text-slate-500">Fin:</span> 10 dic 2025 · 20:30</p>
+      <p><span class="text-slate-500">Lugar:</span> Aula Magna, Fac. CC. Económicas</p>
+      <p><span class="text-slate-500">Categoría:</span> Workshop</p>
+      <p class="text-slate-600 pt-2 border-t border-slate-100">Ronda de pitches de 5 proyectos de startups del club, con feedback de mentores invitados.</p>
+    </div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button class="text-sm border border-red-200 text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg">Eliminar</button>
+      <button class="text-sm border border-slate-200 hover:bg-slate-100 px-3 py-2 rounded-lg">Editar</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
