@@ -3,61 +3,48 @@
 @tailwind utilities;
 
 /* =====================================================
-   FullCalendar v7 — targeted overrides
-   The library uses obfuscated class names, so we:
-   1. Override CSS custom properties for color/borders
-   2. Use attribute/descendant selectors on the .fc root
-   3. Use !important to beat specificity
+   FullCalendar v7 overrides
+   FC v7 uses obfuscated classes like .fc-kW{border:0!important}
+   We beat them with higher specificity using the double wrapper.
    ===================================================== */
 
-/* --- CSS variables (palette overrides) --- */
 :root {
-  --fc-classic-border:        #c4b0e0;
-  --fc-classic-strong-border: #9d85c4;
-  --fc-classic-today:         #f0ebff;
-  --fc-classic-now:           #7c3aed;
-  --fc-classic-background:    transparent;
+  --fc-classic-border:           #c4b0e0;
+  --fc-classic-strong-border:    #9d85c4;
+  --fc-classic-today:            #f0ebff;
+  --fc-classic-now:              #7c3aed;
+  --fc-classic-background:       transparent;
   --fc-classic-faint-foreground: #9ca3af;
   --fc-classic-muted-foreground: #7c6ea0;
 }
 
-/* Hide FC toolbar — we render our own */
-.fc [class*="fc-classic-"] [class*="fc-toolbar"],
-.sea-cal-wrap .fc [class^="fc-classic"][class*="toolbar"] {
-  display: none !important;
-}
-
 /* =====================================================
-   Force borders on EVERY td and th inside .fc
-   This catches day cells, slot lanes, and headers
-   regardless of obfuscated class names.
+   GRID LINES
+   FC v7 table class is .fc-XE (obfuscated).
+   We target tbody/thead td+th directly.
+   Specificity (0,2,2) beats .fc-kW (0,1,0)
    ===================================================== */
-.sea-cal-wrap .fc table {
-  border-collapse: separate !important;
-  border-spacing: 0 !important;
+
+.sea-cal-wrap .fc table tbody td,
+.sea-cal-wrap .fc table tbody th,
+.sea-cal-wrap .fc table thead td,
+.sea-cal-wrap .fc table thead th {
+  border-color: #c4b0e0 !important;
+  border-style: solid !important;
+  border-width: 1px !important;
 }
 
-.sea-cal-wrap .fc td {
-  border: 1px solid #c4b0e0 !important;
-}
-
-.sea-cal-wrap .fc th {
-  border: 1px solid #c4b0e0 !important;
-  border-bottom: 2px solid #9d85c4 !important;
-}
-
-/* Remove double borders on outer scrollgrid wrapper */
-.sea-cal-wrap .fc table > tbody > tr > td:first-child,
-.sea-cal-wrap .fc table > thead > tr > th:first-child {
+/* Remove left border on the time axis column to avoid double borders */
+.sea-cal-wrap .fc .fc-timegrid-axis {
   border-left: none !important;
+  border-right: none !important;
 }
 
 /* =====================================================
    Column headers
    ===================================================== */
 .sea-cal-wrap .fc th a,
-.sea-cal-wrap .fc th span,
-.sea-cal-wrap .fc th [class*="fc-col-header"] {
+.sea-cal-wrap .fc th span {
   font-size: 0.72rem !important;
   font-weight: 700 !important;
   color: #9ca3af !important;
@@ -78,9 +65,8 @@
   text-decoration: none !important;
 }
 
-/* Today highlight */
-.sea-cal-wrap .fc [class*="fc-day-today"] [class*="daygrid-day-number"],
-.sea-cal-wrap .fc [class*="fc-day-today"] a[class*="daygrid-day-number"] {
+.sea-cal-wrap .fc [class*="fc-day-today"] a[class*="daygrid-day-number"],
+.sea-cal-wrap .fc [class*="fc-day-today"] [class*="daygrid-day-number"] {
   background: #7c3aed !important;
   color: white !important;
   border-radius: 50% !important;
@@ -92,7 +78,7 @@
 }
 
 /* =====================================================
-   Timegrid slot height & label
+   Timegrid slot height & labels
    ===================================================== */
 .sea-cal-wrap .fc [class*="timegrid-slot"] {
   height: 56px !important;
@@ -106,60 +92,71 @@
   vertical-align: top !important;
   padding: 4px 8px 0 0 !important;
   text-align: right !important;
-  border: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
 
 /* =====================================================
-   Events — card style
+   EVENTS — colored card with pastel background
+   Override the border:none that FC adds to events
    ===================================================== */
-.sea-cal-wrap .fc .fc-event {
-  border-radius: 8px !important;
-  cursor: pointer !important;
-  transition: transform 0.1s ease, box-shadow 0.1s ease !important;
-  border-left-width: 3px !important;
+
+/* Reset ALL border sides so we control them fully */
+.sea-cal-wrap .fc .fc-event,
+.sea-cal-wrap .fc .fc-daygrid-event,
+.sea-cal-wrap .fc .fc-timegrid-event {
+  border-style: solid !important;
+  border-width: 0 0 0 4px !important;   /* only left border */
   border-top: none !important;
   border-right: none !important;
   border-bottom: none !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.10) !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10) !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
 }
 
 .sea-cal-wrap .fc .fc-event:hover {
   transform: translateY(-1px) !important;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.15) !important;
-  opacity: 0.92 !important;
+  box-shadow: 0 5px 16px rgba(0,0,0,0.15) !important;
+  opacity: 0.93 !important;
 }
 
-/* Month events */
+/* Month pill */
 .sea-cal-wrap .fc .fc-daygrid-event {
-  padding: 2px 7px !important;
+  padding: 3px 8px !important;
   font-size: 0.72rem !important;
   font-weight: 600 !important;
-  margin: 1px 3px !important;
+  margin: 2px 3px !important;
   border-radius: 6px !important;
 }
 
-/* Week timegrid events */
+/* Week card — full height block */
 .sea-cal-wrap .fc .fc-timegrid-event {
-  padding: 5px 9px !important;
-  margin: 0 3px !important;
+  padding: 6px 10px !important;
+  margin: 1px 3px !important;
   border-radius: 10px !important;
-  min-height: 24px !important;
+  min-height: 28px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
 }
 
-.sea-cal-wrap .fc .fc-timegrid-event [class*="event-time"],
 .sea-cal-wrap .fc .fc-timegrid-event .fc-event-time {
   font-size: 0.62rem !important;
   font-weight: 600 !important;
   opacity: 0.75 !important;
   display: block !important;
+  margin-bottom: 2px !important;
+  white-space: nowrap !important;
 }
 
-.sea-cal-wrap .fc .fc-timegrid-event [class*="event-title"],
 .sea-cal-wrap .fc .fc-timegrid-event .fc-event-title {
   font-size: 0.75rem !important;
   font-weight: 700 !important;
   line-height: 1.3 !important;
   white-space: normal !important;
+  overflow: hidden !important;
 }
 
 /* =====================================================
