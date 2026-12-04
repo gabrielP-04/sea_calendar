@@ -84,7 +84,7 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
         </div>
       ) : (
         /* wrapper so we can overlay the NowIndicator */
-        <div ref={gridWrapRef} className="relative">
+        <div ref={gridWrapRef} className="relative sea-cal-wrap">
           {isWeek && (
             <NowIndicator
               slotMinTime={SLOT_MIN}

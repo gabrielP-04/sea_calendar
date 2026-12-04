@@ -3,45 +3,61 @@
 @tailwind utilities;
 
 /* =====================================================
-   FullCalendar v7 — override via CSS custom properties
+   FullCalendar v7 — targeted overrides
+   The library uses obfuscated class names, so we:
+   1. Override CSS custom properties for color/borders
+   2. Use attribute/descendant selectors on the .fc root
+   3. Use !important to beat specificity
    ===================================================== */
 
+/* --- CSS variables (palette overrides) --- */
 :root {
-  /* Grid lines — visible purple-grey */
-  --fc-classic-border: #c9bfe8;
-  --fc-classic-strong-border: #a594cc;
-
-  /* Today highlight */
-  --fc-classic-today: #f0ebff;
-
-  /* Now indicator color */
-  --fc-classic-now: #7c3aed;
-
-  /* Neutral backgrounds */
-  --fc-classic-background: transparent;
-  --fc-classic-faint:  #0000000A;
-  --fc-classic-muted:  #0000001a;
-  --fc-classic-strong: #00000024;
-
-  /* Text */
-  --fc-classic-foreground: #111827;
+  --fc-classic-border:        #c4b0e0;
+  --fc-classic-strong-border: #9d85c4;
+  --fc-classic-today:         #f0ebff;
+  --fc-classic-now:           #7c3aed;
+  --fc-classic-background:    transparent;
   --fc-classic-faint-foreground: #9ca3af;
   --fc-classic-muted-foreground: #7c6ea0;
 }
 
-/* Hide default toolbar */
-.fc .fc-toolbar { display: none !important; }
-
-/* =====================================================
-   Column headers (day names)
-   ===================================================== */
-.fc [class*="fc-col-header-cell"] {
-  padding: 10px 0 8px !important;
-  background: transparent !important;
+/* Hide FC toolbar — we render our own */
+.fc [class*="fc-classic-"] [class*="fc-toolbar"],
+.sea-cal-wrap .fc [class^="fc-classic"][class*="toolbar"] {
+  display: none !important;
 }
 
-.fc [class*="fc-col-header-cell"] a,
-.fc [class*="fc-col-header-cell"] span {
+/* =====================================================
+   Force borders on EVERY td and th inside .fc
+   This catches day cells, slot lanes, and headers
+   regardless of obfuscated class names.
+   ===================================================== */
+.sea-cal-wrap .fc table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+.sea-cal-wrap .fc td {
+  border: 1px solid #c4b0e0 !important;
+}
+
+.sea-cal-wrap .fc th {
+  border: 1px solid #c4b0e0 !important;
+  border-bottom: 2px solid #9d85c4 !important;
+}
+
+/* Remove double borders on outer scrollgrid wrapper */
+.sea-cal-wrap .fc table > tbody > tr > td:first-child,
+.sea-cal-wrap .fc table > thead > tr > th:first-child {
+  border-left: none !important;
+}
+
+/* =====================================================
+   Column headers
+   ===================================================== */
+.sea-cal-wrap .fc th a,
+.sea-cal-wrap .fc th span,
+.sea-cal-wrap .fc th [class*="fc-col-header"] {
   font-size: 0.72rem !important;
   font-weight: 700 !important;
   color: #9ca3af !important;
@@ -51,9 +67,10 @@
 }
 
 /* =====================================================
-   Month day numbers
+   Day numbers (month view)
    ===================================================== */
-.fc [class*="fc-daygrid-day-number"] {
+.sea-cal-wrap .fc a[class*="daygrid-day-number"],
+.sea-cal-wrap .fc [class*="daygrid-day-number"] {
   font-size: 0.8rem !important;
   color: #6b7280 !important;
   padding: 6px 8px !important;
@@ -61,8 +78,9 @@
   text-decoration: none !important;
 }
 
-/* Today date circle */
-.fc [class*="fc-day-today"] [class*="fc-daygrid-day-number"] {
+/* Today highlight */
+.sea-cal-wrap .fc [class*="fc-day-today"] [class*="daygrid-day-number"],
+.sea-cal-wrap .fc [class*="fc-day-today"] a[class*="daygrid-day-number"] {
   background: #7c3aed !important;
   color: white !important;
   border-radius: 50% !important;
@@ -74,69 +92,70 @@
 }
 
 /* =====================================================
-   Timegrid slot height
+   Timegrid slot height & label
    ===================================================== */
-.fc [class*="fc-timegrid-slot"] {
-  height: 52px !important;
+.sea-cal-wrap .fc [class*="timegrid-slot"] {
+  height: 56px !important;
 }
 
-/* Time axis labels */
-.fc [class*="fc-timegrid-slot-label"] {
+.sea-cal-wrap .fc [class*="timegrid-slot-label"],
+.sea-cal-wrap .fc [class*="slot-label"] {
   font-size: 0.68rem !important;
   color: #a78bca !important;
   font-weight: 600 !important;
+  vertical-align: top !important;
+  padding: 4px 8px 0 0 !important;
   text-align: right !important;
-  padding-right: 8px !important;
+  border: none !important;
 }
 
 /* =====================================================
-   Events — card style (both month & week)
+   Events — card style
    ===================================================== */
-
-/* All events */
-.fc-event {
+.sea-cal-wrap .fc .fc-event {
   border-radius: 8px !important;
   cursor: pointer !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
   transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+  border-left-width: 3px !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.10) !important;
 }
 
-.fc-event:hover {
+.sea-cal-wrap .fc .fc-event:hover {
   transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.13) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15) !important;
   opacity: 0.92 !important;
 }
 
-/* Month pill events */
-.fc-daygrid-event {
+/* Month events */
+.sea-cal-wrap .fc .fc-daygrid-event {
   padding: 2px 7px !important;
   font-size: 0.72rem !important;
   font-weight: 600 !important;
   margin: 1px 3px !important;
-  border-left-width: 3px !important;
-  border-top: none !important;
-  border-right: none !important;
-  border-bottom: none !important;
+  border-radius: 6px !important;
 }
 
-/* Week timegrid events — full card */
-.fc-timegrid-event {
-  border-left-width: 3px !important;
-  border-top: none !important;
-  border-right: none !important;
-  border-bottom: none !important;
+/* Week timegrid events */
+.sea-cal-wrap .fc .fc-timegrid-event {
   padding: 5px 9px !important;
   margin: 0 3px !important;
+  border-radius: 10px !important;
+  min-height: 24px !important;
 }
 
-.fc-timegrid-event [class*="fc-event-time"] {
+.sea-cal-wrap .fc .fc-timegrid-event [class*="event-time"],
+.sea-cal-wrap .fc .fc-timegrid-event .fc-event-time {
   font-size: 0.62rem !important;
   font-weight: 600 !important;
   opacity: 0.75 !important;
   display: block !important;
 }
 
-.fc-timegrid-event [class*="fc-event-title"] {
+.sea-cal-wrap .fc .fc-timegrid-event [class*="event-title"],
+.sea-cal-wrap .fc .fc-timegrid-event .fc-event-title {
   font-size: 0.75rem !important;
   font-weight: 700 !important;
   line-height: 1.3 !important;
@@ -146,12 +165,12 @@
 /* =====================================================
    Scrollbar
    ===================================================== */
-.fc [class*="fc-scroller"] {
+.sea-cal-wrap .fc [class*="scroller"] {
   scrollbar-width: thin;
   scrollbar-color: #c9bfe8 transparent;
 }
-.fc [class*="fc-scroller"]::-webkit-scrollbar { width: 4px; }
-.fc [class*="fc-scroller"]::-webkit-scrollbar-thumb {
+.sea-cal-wrap .fc [class*="scroller"]::-webkit-scrollbar { width: 4px; }
+.sea-cal-wrap .fc [class*="scroller"]::-webkit-scrollbar-thumb {
   background: #c9bfe8;
   border-radius: 4px;
 }
