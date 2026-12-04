@@ -22,11 +22,11 @@
 
 /* Grid lines - visible */
 .fc-daygrid .fc-scrollgrid-sync-table td {
-  border-color: #e9e3f5 !important;
+  border-color: #c4b5d4 !important;
   border-width: 1px !important;
 }
 .fc-daygrid .fc-scrollgrid-sync-table th {
-  border-color: #e9e3f5 !important;
+  border-color: #c4b5d4 !important;
 }
 
 .fc .fc-daygrid-day { background: transparent; }
@@ -76,9 +76,9 @@
 
 /* Column borders - clearly visible */
 .fc-timegrid .fc-scrollgrid-sync-inner { border: none; }
-.fc-timegrid .fc-col-header { border-bottom: 2px solid #e9e3f5 !important; }
+.fc-timegrid .fc-col-header { border-bottom: 2px solid #c4b5d4 !important; }
 .fc .fc-timegrid-col {
-  border-right: 1px solid #e9e3f5 !important;
+  border-right: 1px solid #c4b5d4 !important;
 }
 .fc .fc-timegrid-col:last-child { border-right: none !important; }
 
@@ -87,11 +87,11 @@
   height: 52px !important;
 }
 .fc .fc-timegrid-slot-lane {
-  border-bottom: 1px solid #f0ebfa !important;
+  border-bottom: 1px solid #d8ccec !important;
 }
 /* Full-hour lines darker */
 .fc .fc-timegrid-slot-lane.fc-timegrid-slot-major {
-  border-bottom: 1px solid #ddd6f3 !important;
+  border-bottom: 2px solid #b8a8d8 !important;
 }
 
 /* Time labels on the left */
@@ -126,8 +126,8 @@
 .fc .fc-col-header-cell {
   padding: 10px 0 8px !important;
   background: transparent !important;
-  border-bottom: 2px solid #e9e3f5 !important;
-  border-left: none !important;
+  border-bottom: 2px solid #c4b5d4 !important;
+  border-left: 1px solid #c4b5d4 !important;
   border-right: none !important;
   border-top: none !important;
 }
