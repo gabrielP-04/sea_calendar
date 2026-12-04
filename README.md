@@ -1,51 +1,144 @@
-# SEA Shared Calendar — Project Specification
+# sea-calendar — Especificación del Proyecto
 
-## 1. Project Overview
+## 1. Descripción General
 
-Build a web application called **SEA Shared Calendar** for the Spanish Entrepreneurship Association (SEA).
+Aplicación web llamada **sea-calendar** para la Spanish Entrepreneurship Association (SEA).
 
-SEA consists of multiple university entrepreneurship clubs. The purpose of this application is to centralize events from all clubs into a single shared calendar.
+SEA está formada por varios clubs de emprendimiento universitario. El objetivo de esta aplicación es centralizar los eventos de todos los clubs en un único calendario compartido.
 
-Users should be able to:
-- View events from all SEA clubs.
-- Filter events by club.
-- Navigate between months.
-- View event details.
-- Create, edit and delete events.
+Los usuarios podrán:
+- Ver eventos de todos los clubs de SEA.
+- Filtrar eventos por club.
+- Navegar entre meses.
+- Ver el detalle de un evento.
+- Crear, editar y eliminar eventos.
 
-The application should prioritize simplicity, usability, and a polished user experience.
+La aplicación debe priorizar la simplicidad, la usabilidad y una experiencia de usuario cuidada.
 
-This is a hackathon MVP. Avoid unnecessary complexity.
+Este es un MVP para un hackathon. Evitar complejidad innecesaria.
 
-## 2. Scope and Constraints
+## 2. Alcance y Restricciones
 
-### In scope
-- Monthly calendar view.
-- Navigation between months.
-- Global calendar containing events from all clubs.
-- Filtering by club.
-- Visual distinction between clubs using colors.
-- Event details.
-- Event creation.
-- Event editing.
-- Event deletion.
-- Persistent storage in AWS DynamoDB.
-- REST API connected to the frontend.
+### Dentro del alcance
+- Vista de calendario mensual.
+- Navegación entre meses.
+- Calendario global con eventos de todos los clubs.
+- Filtrado por club.
+- Distinción visual entre clubs mediante colores.
+- Detalle de eventos.
+- Creación de eventos.
+- Edición de eventos.
+- Eliminación de eventos.
+- Almacenamiento persistente en AWS DynamoDB.
+- API REST conectada al frontend.
 
-### Out of scope
-- User registration and authentication.
-- User management.
-- Roles and permissions.
-- Authorization and multi-tenant security.
-- Event registration and attendee management.
-- Notifications and reminders.
-- Google Calendar integration.
-- Payment functionality.
-- Chat or messaging.
+### Fuera del alcance
+- Registro e inicio de sesión de usuarios.
+- Gestión de usuarios.
+- Roles y permisos.
+- Autorización y seguridad multi-tenant.
+- Inscripción a eventos y gestión de asistentes.
+- Notificaciones y recordatorios.
+- Integración con Google Calendar.
+- Funcionalidad de pagos.
+- Chat o mensajería.
 
-There is no authentication in this MVP. All CRUD endpoints are accessible without login. This is a deliberate hackathon simplification and must not be considered production-ready.
+No hay autenticación en este MVP. Todos los endpoints CRUD son accesibles sin login. Esta es una simplificación deliberada para el hackathon y no debe considerarse apta para producción.
 
-## 3. Technology Stack
+## 3. Estructura del Proyecto
+
+```
+sea-shared-calendar/
+│
+├── frontend/                  # Developer B
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   │
+│   │   ├── components/        # Reusable UI components
+│   │   │   ├── ui/            # shadcn components
+│   │   │   ├── layout/
+│   │   │   └── common/
+│   │   │
+│   │   ├── features/
+│   │   │   └── calendar/
+│   │   │       ├── components/
+│   │   │       │   ├── CalendarView.tsx
+│   │   │       │   ├── CalendarToolbar.tsx
+│   │   │       │   ├── ClubFilter.tsx
+│   │   │       │   └── EventCard.tsx
+│   │   │       │
+│   │   │       ├── hooks/
+│   │   │       │   └── useEvents.ts
+│   │   │       │
+│   │   │       └── utils/
+│   │   │
+│   │   ├── features/
+│   │   │   └── events/
+│   │   │       ├── components/
+│   │   │       │   ├── EventForm.tsx
+│   │   │       │   ├── EventDetails.tsx
+│   │   │       │   └── DeleteEventDialog.tsx
+│   │   │       └── hooks/
+│   │   │
+│   │   ├── pages/
+│   │   │   └── CalendarPage.tsx
+│   │   │
+│   │   ├── services/
+│   │   │   ├── api.ts
+│   │   │   └── eventsService.ts
+│   │   │
+│   │   ├── config/
+│   │   │   └── clubs.ts
+│   │   │
+│   │   ├── types/
+│   │   │   └── event.ts
+│   │   │
+│   │   ├── mocks/
+│   │   │   └── events.ts
+│   │   │
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   │
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── backend/                   # Developer A
+│   ├── src/
+│   │   ├── handlers/
+│   │   │   └── events/
+│   │   │       ├── getEvents.ts
+│   │   │       ├── getEvent.ts
+│   │   │       ├── createEvent.ts
+│   │   │       ├── updateEvent.ts
+│   │   │       └── deleteEvent.ts
+│   │   │
+│   │   ├── services/
+│   │   │   └── eventService.ts
+│   │   │
+│   │   ├── repositories/
+│   │   │   └── eventRepository.ts
+│   │   │
+│   │   ├── validation/
+│   │   │   └── eventValidation.ts
+│   │   │
+│   │   └── types/
+│   │       └── event.ts
+│   │
+│   ├── template.yaml
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── docs/
+│   ├── API.md
+│   └── ARCHITECTURE.md
+│
+├── .gitignore
+└── README.md
+```
+
+## 4. Stack Tecnológico
 
 ### Frontend
 - React
@@ -57,104 +150,104 @@ There is no authentication in this MVP. All CRUD endpoints are accessible withou
 
 ### Backend
 - AWS Lambda
-- Node.js with TypeScript
+- Node.js con TypeScript
 - Amazon API Gateway HTTP API
 - AWS SDK for JavaScript v3
 
-### Database
+### Base de datos
 - Amazon DynamoDB
 
-### Infrastructure and deployment
-- AWS SAM for infrastructure as code.
-- AWS Amplify Hosting for the frontend.
-- GitHub for version control.
+### Infraestructura y despliegue
+- AWS SAM como infraestructura como código.
+- AWS Amplify Hosting para el frontend.
+- GitHub para control de versiones.
 
-Do not introduce additional infrastructure services unless strictly necessary.
+No introducir servicios de infraestructura adicionales salvo que sea estrictamente necesario.
 
-## 4. Functional Requirements
+## 5. Requisitos Funcionales
 
-### FR-01: Global Calendar
+### RF-01: Calendario Global
 
-The application must display a monthly calendar containing events from all SEA clubs.
+La aplicación debe mostrar un calendario mensual con los eventos de todos los clubs de SEA.
 
-Requirements:
-- Display events on their corresponding dates.
-- Show event title and club identity.
-- Use a different consistent color for each club.
-- Allow navigation to previous and next months.
-- Provide a button to return to the current date.
-- Load events dynamically from the backend.
+Requisitos:
+- Mostrar los eventos en sus fechas correspondientes.
+- Mostrar el título del evento y la identidad del club.
+- Usar un color diferente y consistente para cada club.
+- Permitir navegar al mes anterior y al siguiente.
+- Proporcionar un botón para volver a la fecha actual.
+- Cargar los eventos dinámicamente desde el backend.
 
-### FR-02: Club Filtering
+### RF-02: Filtrado por Club
 
-Users must be able to filter events by club.
+Los usuarios deben poder filtrar eventos por club.
 
-Requirements:
-- Display a list of available clubs.
-- Allow selecting one or multiple clubs.
-- Allow clearing all filters.
-- Update the calendar immediately when filters change.
-- Show all clubs' events by default.
+Requisitos:
+- Mostrar una lista de clubs disponibles.
+- Permitir seleccionar uno o varios clubs.
+- Permitir limpiar todos los filtros.
+- Actualizar el calendario inmediatamente al cambiar los filtros.
+- Mostrar los eventos de todos los clubs por defecto.
 
-For the MVP, use a predefined club configuration in the frontend. Do not build a club management system.
+Para el MVP, usar una configuración de clubs predefinida en el frontend. No construir un sistema de gestión de clubs.
 
-Initial example clubs:
+Clubs de ejemplo iniciales:
 - UCM
 - UPM
 - UC3M
-- Other SEA clubs
+- Otros clubs de SEA
 
-These are demo configuration values, not an exhaustive official club list.
+Estos son valores de configuración de demo, no una lista oficial exhaustiva.
 
-### FR-03: Event Details
+### RF-03: Detalle de Evento
 
-Clicking an event must open a detail modal or panel.
+Al hacer clic en un evento se debe abrir un modal o panel de detalle.
 
-Display:
-- Event title.
-- Description.
+Mostrar:
+- Título del evento.
+- Descripción.
 - Club.
-- Start date and time.
-- End date and time.
-- Location.
-- Category.
+- Fecha y hora de inicio.
+- Fecha y hora de fin.
+- Ubicación.
+- Categoría.
 
-### FR-04: Create Event
+### RF-04: Crear Evento
 
-Provide a form to create an event.
+Proporcionar un formulario para crear un evento.
 
-Required fields:
-- Title.
+Campos obligatorios:
+- Título.
 - Club.
-- Start date and time.
-- End date and time.
+- Fecha y hora de inicio.
+- Fecha y hora de fin.
 
-Optional fields:
-- Description.
-- Location.
-- Category.
+Campos opcionales:
+- Descripción.
+- Ubicación.
+- Categoría.
 
-Validation:
-- Title cannot be empty.
-- Club must be selected.
-- End date/time must be after start date/time.
-- Dates must be valid.
-- Display understandable validation errors.
+Validaciones:
+- El título no puede estar vacío.
+- El club debe estar seleccionado.
+- La fecha/hora de fin debe ser posterior a la de inicio.
+- Las fechas deben ser válidas.
+- Mostrar errores de validación comprensibles.
 
-After successful creation, update the calendar without requiring a full page reload.
+Tras la creación exitosa, actualizar el calendario sin recargar la página completa.
 
-### FR-05: Edit Event
+### RF-05: Editar Evento
 
-Users must be able to edit all event fields.
+Los usuarios deben poder editar todos los campos de un evento.
 
-The form should be prefilled with the existing event information.
+El formulario debe precargarse con la información existente del evento.
 
-After successful editing, update the calendar.
+Tras la edición exitosa, actualizar el calendario.
 
-### FR-06: Delete Event
+### RF-06: Eliminar Evento
 
-Users must be able to delete events.
+Los usuarios deben poder eliminar eventos.
 
-Before deletion, display a confirmation dialog.
+Antes de eliminar, mostrar un diálogo de confirmación.
 
-After successful deletion, remove the event from the calendar.
+Tras la eliminación exitosa, eliminar el evento del calendario.
