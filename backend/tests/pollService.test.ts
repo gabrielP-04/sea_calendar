@@ -188,3 +188,64 @@ describe('PollService.close / remove — autorización', () => {
     await expect(service.remove('no-existe', 'x')).rejects.toThrowError(NotFoundError);
   });
 });
+
+describe('PollService — enlace opcional con eventos (eventId)', () => {
+  const knownEvents = new Set(['evento-1']);
+
+  let makeService = () => {
+    const r = new InMemoryPollRepo();
+    const svc = new PollService(r as unknown as PollRepository, (id) =>
+      Promise.resolve(knownEvents.has(id))
+    );
+    return { r, svc };
+  };
+
+  it('una encuesta sin eventId es independiente y se crea bien', async () => {
+    const { svc } = makeService();
+    const { poll } = await svc.create(validPollBody(), 'creator-1');
+    expect(poll.eventId).toBeUndefined();
+    expect(poll.id).toMatch(/[0-9a-f-]{36}/);
+  });
+
+  it('acepta un eventId cuyo evento existe', async () => {
+    const { svc } = makeService();
+    const { poll } = await svc.create(
+      { ...validPollBody(), eventId: 'evento-1' },
+      'creator-1'
+    );
+    expect(poll.eventId).toBe('evento-1');
+
+    const detail = await svc.get(poll.id);
+    expect(detail.eventId).toBe('evento-1');
+  });
+
+  it('rechaza un eventId cuyo evento no existe (400)', async () => {
+    const { svc } = makeService();
+    await expect(
+      svc.create({ ...validPollBody(), eventId: 'evento-fantasma' }, 'creator-1')
+    ).rejects.toThrowError(/no existe/);
+  });
+
+  it('list filtra por eventId y las independientes quedan fuera', async () => {
+    const { svc } = makeService();
+    await svc.create({ ...validPollBody(), eventId: 'evento-1' }, 'creator-1');
+    await svc.create(validPollBody(), 'creator-1');
+
+    const ofEvent = await svc.list(undefined, 'evento-1');
+    expect(ofEvent).toHaveLength(1);
+    expect(ofEvent[0].eventId).toBe('evento-1');
+
+    const all = await svc.list();
+    expect(all).toHaveLength(2);
+  });
+
+  it('eventId vacío o no string se rechaza en validación', async () => {
+    const { svc } = makeService();
+    await expect(
+      svc.create({ ...validPollBody(), eventId: '   ' }, 'creator-1')
+    ).rejects.toThrowError(/eventId/);
+    await expect(
+      svc.create({ ...validPollBody(), eventId: 42 }, 'creator-1')
+    ).rejects.toThrowError(/eventId/);
+  });
+});

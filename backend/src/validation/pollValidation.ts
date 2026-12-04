@@ -25,6 +25,17 @@ export function validatePollInput(input: unknown): PollInput {
     throw new ValidationError('La descripción debe ser un string');
   }
 
+  // eventId opcional: si viene, debe ser un string no vacío (la existencia
+  // del evento la comprueba el servicio contra la tabla de eventos).
+  let eventId: string | undefined;
+  if (body.eventId !== undefined && body.eventId !== null && body.eventId !== '') {
+    if (typeof body.eventId !== 'string') {
+      throw new ValidationError('eventId debe ser un string');
+    }
+    eventId = body.eventId.trim();
+    if (eventId === '') throw new ValidationError('eventId no puede estar vacío');
+  }
+
   if (typeof body.allowMultiple !== 'boolean') {
     throw new ValidationError('allowMultiple debe ser un boolean');
   }
@@ -60,6 +71,7 @@ export function validatePollInput(input: unknown): PollInput {
   return {
     title: body.title.trim(),
     description: body.description as string | undefined,
+    eventId,
     allowMultiple: body.allowMultiple,
     options,
     closesAt,

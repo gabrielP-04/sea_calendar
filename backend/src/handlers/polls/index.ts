@@ -61,11 +61,12 @@ export function makePollHandlers(service: PollService): PollHandlers {
       }
     },
 
-    // GET /polls (opcionalmente con ?voterId= o X-Voter-Id)
+    // GET /polls (opcionalmente con ?voterId=, X-Voter-Id y ?eventId=)
     async listPolls(event) {
       try {
         const voterId = event.queryStringParameters?.voterId ?? header(event, 'X-Voter-Id');
-        return ok(await service.list(voterId || undefined));
+        const eventId = event.queryStringParameters?.eventId;
+        return ok(await service.list(voterId || undefined, eventId));
       } catch (err) {
         return handle(err);
       }

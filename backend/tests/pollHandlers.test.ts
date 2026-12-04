@@ -111,7 +111,7 @@ describe('GET /polls y /polls/{id}', () => {
     );
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.body as string)).toHaveLength(1);
-    expect(service.list).toHaveBeenCalledWith('v1');
+    expect(service.list).toHaveBeenCalledWith('v1', undefined);
   });
 
   it('detalle 404 si no existe', async () => {

@@ -6,7 +6,7 @@ import {
   type PollItem,
   ConditionalWriteError,
 } from '../repositories/pollRepository';
-import { validatePollInput, validateVoteInput } from '../validation/pollValidation';
+import { validatePollInput, validateVoteInput, ValidationError } from '../validation/pollValidation';
 
 export class NotFoundError extends Error {}
 export class ConflictError extends Error {}      // voto duplicado / encuesta cerrada
@@ -15,16 +15,33 @@ export class ForbiddenError extends Error {}    // creatorToken incorrecto
 const nowIso = () => new Date().toISOString();
 
 export class PollService {
-  constructor(private repo: PollRepository) {}
+  // eventExists permite validar el enlace opcional con el calendario sin
+  // acoplar el servicio a DynamoDB de eventos (se inyecta en el wiring).
+  constructor(
+    private repo: PollRepository,
+    private eventExists?: (id: string) => Promise<boolean>
+  ) {}
 
   // ---- creación ----
   async create(input: unknown, createdBy: string): Promise<{ poll: Poll; creatorToken: string }> {
     const validated = validatePollInput(input);
+
+    // Si la encuesta se asocia a un evento, ese evento debe existir.
+    if (validated.eventId) {
+      const exists = this.eventExists
+        ? await this.eventExists(validated.eventId)
+        : true;
+      if (!exists) {
+        throw new ValidationError(`El evento ${validated.eventId} no existe`);
+      }
+    }
+
     const creatorToken = randomUUID();
     const poll: Poll = {
       id: randomUUID(),
       title: validated.title,
       description: validated.description,
+      eventId: validated.eventId,
       createdBy,
       createdAt: nowIso(),
       closesAt: validated.closesAt,
@@ -37,13 +54,16 @@ export class PollService {
   }
 
   // ---- listado y detalle con recuento ----
-  async list(voterId?: string): Promise<PollResults[]> {
+  // eventId opcional: filtra las encuestas asociadas a un evento.
+  async list(voterId?: string, eventId?: string): Promise<PollResults[]> {
     const metas = await this.repo.listPollItems();
     const results: PollResults[] = [];
     for (const meta of metas) {
       const id = meta.pk.replace('POLL#', '');
       const detail = await this.get(id, voterId).catch(() => null);
-      if (detail) results.push(detail);
+      if (!detail) continue;
+      if (eventId && detail.eventId !== eventId) continue;
+      results.push(detail);
     }
     // Más recientes primero.
     results.sort((a, b) => b.createdAt.localeCompare(a.createdAt));

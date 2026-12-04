@@ -102,8 +102,16 @@ class InMemoryPollRepo {
   }
 }
 
-const eventsHandler = createRouterHandler(new EventService(new InMemoryEventRepo() as never));
-const pollsHandler = createPollRouterHandler(new PollService(new InMemoryPollRepo() as never));
+const eventsRepo = new InMemoryEventRepo();
+const eventsHandler = createRouterHandler(new EventService(eventsRepo as never));
+const pollsHandler = createPollRouterHandler(
+  new PollService(
+    new InMemoryPollRepo() as never,
+    // El enlace poll→evento se valida contra los eventos en memoria.
+    // (Devuelve la Promise<boolean> directamente: no envolver en !!)
+    async (eventId: string) => (await eventsRepo.findById(eventId)) !== null
+  )
+);
 const PORT = Number(process.env.PORT ?? 3001);
 
 const server = http.createServer(async (req, res) => {

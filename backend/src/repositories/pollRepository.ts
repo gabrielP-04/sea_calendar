@@ -31,6 +31,7 @@ export interface PollItem {
   // METADATA
   title?: string;
   description?: string;
+  eventId?: string;          // enlace opcional con el calendario
   createdBy?: string;
   createdAt?: string;
   closesAt?: string;
@@ -73,6 +74,7 @@ export class PollRepository {
       sk: 'METADATA',
       title: poll.title,
       description: poll.description,
+      eventId: poll.eventId,
       createdBy: poll.createdBy,
       createdAt: poll.createdAt,
       closesAt: poll.closesAt,
@@ -160,6 +162,7 @@ export class PollRepository {
       id: meta.pk.replace('POLL#', ''),
       title: meta.title ?? '',
       description: meta.description,
+      eventId: meta.eventId,
       createdBy: meta.createdBy ?? '',
       createdAt: meta.createdAt ?? '',
       closesAt: meta.closesAt,

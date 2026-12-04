@@ -6,11 +6,17 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda
 import { makePollHandlers, type PollHandlers } from './index';
 import { PollService } from '../../services/pollService';
 import { PollRepository } from '../../repositories/pollRepository';
+import { EventRepository } from '../../repositories/eventRepository';
 import { badRequest } from '../responses';
 
 export function createPollRouterHandler(service?: PollService) {
   const handlers: PollHandlers = makePollHandlers(
-    service ?? new PollService(new PollRepository())
+    service ??
+      new PollService(new PollRepository(), async (eventId) => {
+        // El enlace opcional con el calendario: la encuesta solo acepta
+        // eventId de un evento que exista realmente.
+        return !!(await new EventRepository().findById(eventId));
+      })
   );
 
   return async function handler(

@@ -98,6 +98,9 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref PollsTable
+        # Lectura de eventos para validar el enlace opcional poll→evento
+        - DynamoDBReadPolicy:
+            TableName: !Ref EventsTable
       Events:
         PollsRoot:
           Type: HttpApi
