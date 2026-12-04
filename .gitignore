@@ -1,8 +1,20 @@
+# Node
 node_modules/
 dist/
+
+# Build / SAM
+.aws-sam/
+*.aws-sam/
+samconfig.toml
+
+# Entorno
 .env
+.env.*
 .env.local
+!.env.example
+
+# Editores y SO
+.vscode/
+.idea/
 .DS_Store
 *.log
-.aws-sam/
-samconfig.toml
