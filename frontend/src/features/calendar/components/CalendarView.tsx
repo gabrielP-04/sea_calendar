@@ -9,6 +9,7 @@ import { getClubPastel } from '../../../config/clubs';
 import { CalendarToolbar } from './CalendarToolbar';
 import type { CalendarViewType } from './CalendarToolbar';
 import { ClubFilter } from './ClubFilter';
+import { NowIndicator } from './NowIndicator';
 
 interface CalendarViewProps {
   events: SEAEvent[];
@@ -17,16 +18,20 @@ interface CalendarViewProps {
   onCreateEvent: () => void;
 }
 
-// Extra timegrid props that FullCalendar v7 types don't expose at the top level
-// but are valid at runtime.
+// FullCalendar v7 types don't expose timegrid-specific props at the top level
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FC = FullCalendar as any;
 
+const SLOT_MIN = 7;
+const SLOT_MAX = 23;
+const SLOT_HEIGHT_PX = 52; // must match CSS .fc-timegrid-slot height
+
 export function CalendarView({ events, loading, onEventClick, onCreateEvent }: CalendarViewProps) {
-  const calendarRef = useRef<CalendarRef>(null);
-  const [title, setTitle]                     = useState('');
-  const [selectedClubs, setSelectedClubs]     = useState<string[]>([]);
-  const [currentView, setCurrentView]         = useState<CalendarViewType>('dayGridMonth');
+  const calendarRef  = useRef<CalendarRef>(null);
+  const gridWrapRef  = useRef<HTMLDivElement>(null);
+  const [title, setTitle]                 = useState('');
+  const [selectedClubs, setSelectedClubs] = useState<string[]>([]);
+  const [currentView, setCurrentView]     = useState<CalendarViewType>('dayGridMonth');
 
   const filteredEvents = selectedClubs.length === 0
     ? events
@@ -57,6 +62,8 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
     updateTitle();
   };
 
+  const isWeek = currentView === 'timeGridWeek';
+
   return (
     <div className="bg-white/70 backdrop-blur-sm rounded-2xl shadow-sm border border-white/80 p-6 flex-1">
       <CalendarToolbar
@@ -76,27 +83,36 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
           Cargando eventos...
         </div>
       ) : (
-        <FC
-          ref={calendarRef}
-          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-          initialView="dayGridMonth"
-          locale="es"
-          headerToolbar={false}
-          events={fcEvents}
-          eventClick={(info: { event: { extendedProps: { seaEvent: SEAEvent } } }) => {
-            onEventClick(info.event.extendedProps.seaEvent);
-          }}
-          viewDidMount={updateTitle}
-          datesSet={updateTitle}
-          slotMinTime="07:00:00"
-          slotMaxTime="23:00:00"
-          slotDuration="00:30:00"
-          slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
-          eventTimeFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
-          allDaySlot={false}
-          nowIndicator={true}
-          height="auto"
-        />
+        /* wrapper so we can overlay the NowIndicator */
+        <div ref={gridWrapRef} className="relative">
+          {isWeek && (
+            <NowIndicator
+              slotMinTime={SLOT_MIN}
+              slotHeight={SLOT_HEIGHT_PX}
+            />
+          )}
+          <FC
+            ref={calendarRef}
+            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+            initialView="dayGridMonth"
+            locale="es"
+            headerToolbar={false}
+            events={fcEvents}
+            eventClick={(info: { event: { extendedProps: { seaEvent: SEAEvent } } }) => {
+              onEventClick(info.event.extendedProps.seaEvent);
+            }}
+            viewDidMount={updateTitle}
+            datesSet={updateTitle}
+            slotMinTime={`${String(SLOT_MIN).padStart(2, '0')}:00:00`}
+            slotMaxTime={`${String(SLOT_MAX).padStart(2, '0')}:00:00`}
+            slotDuration="00:30:00"
+            slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+            eventTimeFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+            allDaySlot={false}
+            nowIndicator={true}
+            height="auto"
+          />
+        </div>
       )}
     </div>
   );
