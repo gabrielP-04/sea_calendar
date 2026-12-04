@@ -3,171 +3,41 @@
 @tailwind utilities;
 
 /* =====================================================
-   FullCalendar v7 overrides
-   FC v7 uses obfuscated classes like .fc-kW{border:0!important}
-   We beat them with higher specificity using the double wrapper.
+   FullCalendar v7 — month view only
+   Week view is a custom React component (no FC needed)
    ===================================================== */
 
-:root {
-  --fc-classic-border:           #c4b0e0;
-  --fc-classic-strong-border:    #9d85c4;
-  --fc-classic-today:            #f0ebff;
-  --fc-classic-now:              #7c3aed;
-  --fc-classic-background:       transparent;
-  --fc-classic-faint-foreground: #9ca3af;
-  --fc-classic-muted-foreground: #7c6ea0;
-}
+/* Hide FC's own toolbar */
+.sea-cal-wrap .fc [class*="toolbar"] { display: none !important; }
 
-/* =====================================================
-   GRID LINES
-   FC v7 table class is .fc-XE (obfuscated).
-   We target tbody/thead td+th directly.
-   Specificity (0,2,2) beats .fc-kW (0,1,0)
-   ===================================================== */
-
-.sea-cal-wrap .fc table tbody td,
-.sea-cal-wrap .fc table tbody th,
-.sea-cal-wrap .fc table thead td,
-.sea-cal-wrap .fc table thead th {
-  border-color: #c4b0e0 !important;
-  border-style: solid !important;
-  border-width: 1px !important;
-}
-
-/* Remove left border on the time axis column to avoid double borders */
-.sea-cal-wrap .fc .fc-timegrid-axis {
-  border-left: none !important;
-  border-right: none !important;
-}
-
-/* =====================================================
-   Column headers
-   ===================================================== */
-.sea-cal-wrap .fc th a,
-.sea-cal-wrap .fc th span {
-  font-size: 0.72rem !important;
-  font-weight: 700 !important;
-  color: #9ca3af !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
+/* Month day numbers */
+.sea-cal-wrap .fc a,
+.sea-cal-wrap .fc a:hover {
   text-decoration: none !important;
 }
 
-/* =====================================================
-   Day numbers (month view)
-   ===================================================== */
-.sea-cal-wrap .fc a[class*="daygrid-day-number"],
-.sea-cal-wrap .fc [class*="daygrid-day-number"] {
-  font-size: 0.8rem !important;
-  color: #6b7280 !important;
-  padding: 6px 8px !important;
-  font-weight: 500 !important;
-  text-decoration: none !important;
+/* Today highlight */
+.sea-cal-wrap .fc [class*="fc-day-today"] {
+  background-color: #f5f0ff !important;
 }
 
-.sea-cal-wrap .fc [class*="fc-day-today"] a[class*="daygrid-day-number"],
-.sea-cal-wrap .fc [class*="fc-day-today"] [class*="daygrid-day-number"] {
-  background: #7c3aed !important;
-  color: white !important;
-  border-radius: 50% !important;
-  width: 26px !important;
-  height: 26px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-/* =====================================================
-   Timegrid slot height & labels
-   ===================================================== */
-.sea-cal-wrap .fc [class*="timegrid-slot"] {
-  height: 56px !important;
-}
-
-.sea-cal-wrap .fc [class*="timegrid-slot-label"],
-.sea-cal-wrap .fc [class*="slot-label"] {
-  font-size: 0.68rem !important;
-  color: #a78bca !important;
-  font-weight: 600 !important;
-  vertical-align: top !important;
-  padding: 4px 8px 0 0 !important;
-  text-align: right !important;
-  border-left: none !important;
-  border-right: none !important;
-}
-
-/* =====================================================
-   EVENTS — colored card with pastel background
-   Override the border:none that FC adds to events
-   ===================================================== */
-
-/* Reset ALL border sides so we control them fully */
-.sea-cal-wrap .fc .fc-event,
-.sea-cal-wrap .fc .fc-daygrid-event,
-.sea-cal-wrap .fc .fc-timegrid-event {
-  border-style: solid !important;
-  border-width: 0 0 0 4px !important;   /* only left border */
+/* Month events — card style with left border */
+.sea-cal-wrap .fc .fc-event {
+  border-radius: 7px !important;
+  border-left-width: 3px !important;
   border-top: none !important;
   border-right: none !important;
   border-bottom: none !important;
-  border-radius: 8px !important;
+  padding: 2px 7px !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  margin: 2px 3px !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
   cursor: pointer !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.10) !important;
-  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
 }
 
 .sea-cal-wrap .fc .fc-event:hover {
   transform: translateY(-1px) !important;
-  box-shadow: 0 5px 16px rgba(0,0,0,0.15) !important;
-  opacity: 0.93 !important;
-}
-
-/* Month pill */
-.sea-cal-wrap .fc .fc-daygrid-event {
-  padding: 3px 8px !important;
-  font-size: 0.72rem !important;
-  font-weight: 600 !important;
-  margin: 2px 3px !important;
-  border-radius: 6px !important;
-}
-
-/* Week card — full height block */
-.sea-cal-wrap .fc .fc-timegrid-event {
-  padding: 6px 10px !important;
-  margin: 1px 3px !important;
-  border-radius: 10px !important;
-  min-height: 28px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: flex-start !important;
-}
-
-.sea-cal-wrap .fc .fc-timegrid-event .fc-event-time {
-  font-size: 0.62rem !important;
-  font-weight: 600 !important;
-  opacity: 0.75 !important;
-  display: block !important;
-  margin-bottom: 2px !important;
-  white-space: nowrap !important;
-}
-
-.sea-cal-wrap .fc .fc-timegrid-event .fc-event-title {
-  font-size: 0.75rem !important;
-  font-weight: 700 !important;
-  line-height: 1.3 !important;
-  white-space: normal !important;
-  overflow: hidden !important;
-}
-
-/* =====================================================
-   Scrollbar
-   ===================================================== */
-.sea-cal-wrap .fc [class*="scroller"] {
-  scrollbar-width: thin;
-  scrollbar-color: #c9bfe8 transparent;
-}
-.sea-cal-wrap .fc [class*="scroller"]::-webkit-scrollbar { width: 4px; }
-.sea-cal-wrap .fc [class*="scroller"]::-webkit-scrollbar-thumb {
-  background: #c9bfe8;
-  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.12) !important;
+  opacity: 0.92 !important;
 }
