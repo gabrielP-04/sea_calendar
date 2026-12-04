@@ -6,7 +6,7 @@ export const MOCK_USERS: MockUser[] = [
     name: 'Ana García',
     avatar: 'AG',
     role: 'admin',
-    subscribedClubs: ['ucm', 'upm', 'uc3m', 'sea'],
+    subscribedClubs: ['ucm', 'upm'],
     registeredEvents: ['1', '2', '4', '6'],
   },
   {
