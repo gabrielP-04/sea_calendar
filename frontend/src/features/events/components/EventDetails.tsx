@@ -16,8 +16,8 @@ const fmt = (iso: string) =>
   });
 
 export function EventDetails({ event, onClose, onEdit, onDelete }: EventDetailsProps) {
-  const club = getClubById(event.club);
-  const pastel = getClubPastel(event.club);
+  const clubs = event.clubIds.map((id) => getClubById(id)).filter(Boolean);
+  const pastel = getClubPastel(event.clubIds[0]);
 
   return (
     <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
@@ -30,14 +30,18 @@ export function EventDetails({ event, onClose, onEdit, onDelete }: EventDetailsP
 
         <div className="p-6">
           <div className="flex items-start justify-between mb-4">
-            {club && (
+            {clubs && clubs.length > 0 && clubs.map((club) => club && (
               <span
+                key={club.id}
                 className="px-3 py-1 rounded-full text-xs font-semibold"
-                style={{ backgroundColor: pastel.bg, color: pastel.text }}
+                style={{
+                  backgroundColor: getClubPastel(club.id).bg,
+                  color: getClubPastel(club.id).text,
+                }}
               >
                 {club.name}
               </span>
-            )}
+            ))}
             <button onClick={onClose} className="text-gray-300 hover:text-gray-500 transition-colors">
               <X className="w-5 h-5" />
             </button>
@@ -51,8 +55,8 @@ export function EventDetails({ event, onClose, onEdit, onDelete }: EventDetailsP
                 <Clock className="w-4 h-4 text-violet-500" />
               </div>
               <div className="text-sm text-gray-600">
-                <p>{fmt(event.startDate)}</p>
-                <p className="text-gray-400 text-xs mt-0.5">hasta {fmt(event.endDate)}</p>
+                <p>{fmt(event.startAt)}</p>
+                <p className="text-gray-400 text-xs mt-0.5">hasta {fmt(event.endAt)}</p>
               </div>
             </div>
 

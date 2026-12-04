@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { SEAEvent } from '../../../types/event';
+import type { EventInput, EventPatch, SEAEvent } from '../../../types/event';
 import { eventsService } from '../../../services/eventsService';
 
 export function useEvents() {
@@ -23,13 +23,13 @@ export function useEvents() {
 
   useEffect(() => { fetchEvents(); }, [fetchEvents]);
 
-  const createEvent = async (event: Omit<SEAEvent, 'id'>) => {
+  const createEvent = async (event: EventInput) => {
     const created = await eventsService.create(event);
     setEvents((prev) => [...prev, created]);
     return created;
   };
 
-  const updateEvent = async (id: string, event: Partial<SEAEvent>) => {
+  const updateEvent = async (id: string, event: EventPatch) => {
     const updated = await eventsService.update(id, event);
     setEvents((prev) => prev.map((e) => (e.id === id ? updated : e)));
     return updated;

@@ -1,20 +1,28 @@
 import { useState, useEffect } from 'react';
-import type { SEAEvent } from '../../../types/event';
+import type { EventInput, SEAEvent } from '../../../types/event';
 import { CLUBS } from '../../../config/clubs';
 import { X } from 'lucide-react';
 
 interface EventFormProps {
   initial?: SEAEvent | null;
-  onSubmit: (data: Omit<SEAEvent, 'id'>) => Promise<void>;
+  onSubmit: (data: EventInput) => Promise<void>;
   onClose: () => void;
 }
 
-const toInputValue = (iso: string) => iso ? iso.slice(0, 16) : '';
-const toISO = (local: string) => local ? new Date(local).toISOString() : '';
+// datetime-local necesita la parte local (no UTC) del ISO.
+const toInputValue = (iso: string) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+// datetime-local no lleva zona: al convertir usamos la zona del navegador
+// y el ISO resultante la lleva implícita (Z), cumpliendo el contrato.
+const toISO = (local: string) => (local ? new Date(local).toISOString() : '');
 
 export function EventForm({ initial, onSubmit, onClose }: EventFormProps) {
   const [form, setForm] = useState({
-    title: '', club: '', startDate: '', endDate: '',
+    title: '', clubIds: [] as string[], startDate: '', endDate: '',
     description: '', location: '', category: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -23,9 +31,10 @@ export function EventForm({ initial, onSubmit, onClose }: EventFormProps) {
   useEffect(() => {
     if (initial) {
       setForm({
-        title: initial.title, club: initial.club,
-        startDate: toInputValue(initial.startDate),
-        endDate: toInputValue(initial.endDate),
+        title: initial.title,
+        clubIds: [...initial.clubIds],
+        startDate: toInputValue(initial.startAt),
+        endDate: toInputValue(initial.endAt),
         description: initial.description ?? '',
         location: initial.location ?? '',
         category: initial.category ?? '',
@@ -36,7 +45,7 @@ export function EventForm({ initial, onSubmit, onClose }: EventFormProps) {
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.title.trim()) e.title = 'El título es obligatorio.';
-    if (!form.club) e.club = 'Selecciona un club.';
+    if (form.clubIds.length === 0) e.clubIds = 'Selecciona al menos un club.';
     if (!form.startDate) e.startDate = 'Obligatorio.';
     if (!form.endDate) e.endDate = 'Obligatorio.';
     if (form.startDate && form.endDate && new Date(form.endDate) <= new Date(form.startDate))
@@ -44,9 +53,21 @@ export function EventForm({ initial, onSubmit, onClose }: EventFormProps) {
     return e;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
     setErrors((er) => ({ ...er, [e.target.name]: '' }));
+  };
+
+  const toggleClub = (clubId: string) => {
+    setForm((f) => ({
+      ...f,
+      clubIds: f.clubIds.includes(clubId)
+        ? f.clubIds.filter((c) => c !== clubId)
+        : [...f.clubIds, clubId],
+    }));
+    setErrors((er) => ({ ...er, clubIds: '' }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -56,11 +77,14 @@ export function EventForm({ initial, onSubmit, onClose }: EventFormProps) {
     setSubmitting(true);
     try {
       await onSubmit({
-        title: form.title.trim(), club: form.club,
-        startDate: toISO(form.startDate), endDate: toISO(form.endDate),
+        title: form.title.trim(),
+        clubIds: form.clubIds,
+        startAt: toISO(form.startDate),
+        endAt: toISO(form.endDate),
         description: form.description.trim() || undefined,
         location: form.location.trim() || undefined,
         category: form.category.trim() || undefined,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
       onClose();
     } finally { setSubmitting(false); }
@@ -101,17 +125,32 @@ export function EventForm({ initial, onSubmit, onClose }: EventFormProps) {
               {errors.title && <p className="text-xs text-red-500 mt-1">{errors.title}</p>}
             </div>
 
-            {/* Club */}
+            {/* Clubs (múltiples, coorganización) */}
             <div>
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                Club <span className="text-red-400">*</span>
+                Clubs organizadores <span className="text-red-400">*</span>
               </label>
-              <select name="club" value={form.club} onChange={handleChange}
-                className={inputClass('club')}>
-                <option value="">Selecciona un club</option>
-                {CLUBS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              {errors.club && <p className="text-xs text-red-500 mt-1">{errors.club}</p>}
+              <div className="flex flex-wrap gap-2">
+                {CLUBS.map((c) => {
+                  const active = form.clubIds.includes(c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleClub(c.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                        active ? 'text-white' : 'text-gray-600 bg-white'
+                      }`}
+                      style={active
+                        ? { backgroundColor: c.color, borderColor: c.color }
+                        : { borderColor: '#e5e7eb' }}
+                    >
+                      {c.name}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.clubIds && <p className="text-xs text-red-500 mt-1">{errors.clubIds}</p>}
             </div>
 
             {/* Dates */}

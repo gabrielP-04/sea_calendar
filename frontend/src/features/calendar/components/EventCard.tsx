@@ -11,7 +11,8 @@ const fmt = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 
 export function EventCard({ event, onClick }: EventCardProps) {
-  const club = getClubById(event.club);
+  // Color del club principal (el primero de clubIds).
+  const club = getClubById(event.clubIds[0]);
 
   return (
     <div
@@ -22,7 +23,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
       <p className="font-semibold truncate">{event.title}</p>
       <div className="flex items-center gap-1 mt-1 opacity-90 text-xs">
         <Clock className="w-3 h-3" />
-        <span>{fmt(event.startDate)} – {fmt(event.endDate)}</span>
+        <span>{fmt(event.startAt)} – {fmt(event.endAt)}</span>
       </div>
       {event.location && (
         <div className="flex items-center gap-1 mt-0.5 opacity-80 text-xs">

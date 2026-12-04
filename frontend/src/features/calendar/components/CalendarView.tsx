@@ -33,17 +33,18 @@ export function CalendarView({ events, loading, onEventClick, onCreateEvent }: C
   const [selectedClubs, setSelectedClubs] = useState<string[]>([]);
   const [currentView, setCurrentView]     = useState<CalendarViewType>('dayGridMonth');
 
+  // Un evento coorganizado aparece si alguno de sus clubs está seleccionado.
   const filteredEvents = selectedClubs.length === 0
     ? events
-    : events.filter((e) => selectedClubs.includes(e.club));
+    : events.filter((e) => e.clubIds.some((id) => selectedClubs.includes(id)));
 
   const fcEvents = filteredEvents.map((e) => {
-    const pastel = getClubPastel(e.club);
+    const pastel = getClubPastel(e.clubIds[0]);
     return {
       id: e.id,
       title: e.title,
-      start: e.startDate,
-      end: e.endDate,
+      start: e.startAt,
+      end: e.endAt,
       backgroundColor: pastel.bg,
       borderColor: pastel.border,
       textColor: pastel.text,
